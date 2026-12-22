@@ -43,6 +43,7 @@ Casos/
 Agenda_Casos.ics
 *.bak*
 runtime/
+.ollama.json
 .venv/
 GEMMA-OS-Windows.zip
 AlienBot-Prueba-Windows.zip
