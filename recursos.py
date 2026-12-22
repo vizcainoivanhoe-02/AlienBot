@@ -25,11 +25,11 @@ def resolver_ruta_asset(ruta_relativa: str) -> str:
 def ruta_icono() -> str:
     """Icono de la app según el sistema (.ico en Windows, .icns en macOS, .png en Linux)."""
     if sys.platform.startswith("win"):
-        nombre = "gemma_os.ico"
+        nombre = "aienbot.ico"
     elif sys.platform == "darwin":
         nombre = "gemma_os.icns"
     else:
-        nombre = "gemma_os.png"
+        nombre = "aienbot.png"
     return resolver_ruta_asset("assets/" + nombre)
 
 

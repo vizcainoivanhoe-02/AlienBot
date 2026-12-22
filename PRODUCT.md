@@ -8,15 +8,15 @@ web
 
 ## Users
 
-Abogados litigantes, despachos y consultorios jurídicos en Colombia que operan procesos ante la Rama Judicial y buscan automatizar vigilancia procesal, cómputo de términos, análisis seguro de expedientes y redacción asistida mediante un HUD de escritorio local multi-motor.
+Usuarios de Windows que necesitan un asistente personal local para controlar aplicaciones, analizar documentos y páginas web, gestionar tareas generales y operar varios motores de inteligencia artificial.
 
 ## Product Purpose
 
-Presentar la página oficial de GEMMA OS en GitHub Pages (`docs/`) para que los profesionales del derecho comprendan en segundos cómo funciona su arquitectura híbrida (enrutamiento determinista local + orquestación de 7 motores de IA), prueben sus comandos reales en una consola interactiva y descarguen o clonen el proyecto de forma segura.
+Presentar la página oficial de AlienBot para explicar su arquitectura local, controles de Windows, análisis documental y navegación web, además de facilitar la instalación segura del proyecto.
 
 ## Positioning
 
-A diferencia de chats web genéricos en la nube, GEMMA OS ejecuta clasificación determinista sin LLM (`enrutador_intenciones.py`), vigila y descarga autos desde Publicaciones Procesales de la Rama Judicial, lee documentos adjuntos vía `stdin` sin persistir secretos en el repositorio y permite alternar en caliente entre 7 motores (`Auto`, `Codex`, `GitHub Copilot`, `Antigravity`, `OpenCode`, `Gemini`, `DeepSeek`) con control granular de `/razonamiento low|medium|high`.
+A diferencia de chats web genéricos, AlienBot ejecuta clasificación determinista local, controla aplicaciones y ventanas de Windows, analiza archivos y pantalla, busca información web y permite alternar motores de IA con control de razonamiento.
 
 ## Operating Context
 
@@ -27,18 +27,17 @@ A diferencia de chats web genéricos en la nube, GEMMA OS ejecuta clasificación
 ## Capabilities and Constraints
 
 - **Estática y lista para GitHub Pages:** HTML5, CSS3 y JavaScript moderno sin frameworks pesados ni build steps obligatorios; alojada en `/docs`.
-- **Identidad visual obligatoria:** Fondo obsidiana `#0A0E17`, tarjetas `#111827`, bordes `#1E293B` / `#334155`, acentos cian `#38BDF8` y esmeralda `#10B981` (`● OFICIAL`), tipografía editorial sans-serif combinada con monoespaciada para comandos y radicados de 23 dígitos. Sin degradados morados genéricos ni plantillas SaaS estándar.
-- **Cuatro secciones obligatorias:** (1) Hero HUD con badge `v1.0.6 · OFICIAL`, enlaces a GitHub y descarga ZIP (`archive/refs/heads/main.zip`) + `#instalacion`, y vista previa interactiva del panel HUD con carrusel de 7 motores; (2) Arquitectura y Capacidades (`enrutador_intenciones.py`, `/razonamiento`, `stdin` para adjuntos, vigilancia/descarga Rama Judicial); (3) Consola de Comandos en Vivo interactiva con ejemplos reales (`descarga el último auto`, `/razonamiento high`, `agrega el radicado...`); (4) Instalación rápida, requisitos Python (3.11–3.13) y aislamiento de datos locales (`radicados.json`, `.env`).
+- **Identidad visual obligatoria:** Fondo obsidiana `#0A0E17`, tarjetas `#111827`, bordes `#1E293B` / `#334155`, acentos cian `#38BDF8` y esmeralda `#10B981` (`● OFICIAL`). Sin degradados púrpura genéricos ni plantillas SaaS estándar.
+- **Cuatro secciones obligatorias:** (1) Hero HUD con descarga e instalación; (2) Arquitectura y capacidades de control de Windows, lectura documental y navegación web; (3) Consola interactiva con comandos reales de aplicaciones y documentos; (4) Instalación rápida y aislamiento de datos locales.
 - **Fidelidad de producto:** No inventar clientes, testimonios, métricas de rendimiento falsas ni capacidades ausentes en el repositorio.
 
 ## Brand Commitments
 
-- Nombre oficial: **GEMMA OS**
+- Nombre oficial: **AlienBot**
 - Badge de estado: `v1.0.6 · OFICIAL` (actualizado automáticamente con `VERSION`, `docs/version.json`, tags y releases de GitHub) con píldora esmeralda `● OFICIAL` (`#10B981`).
 - Marca geométrica: órbita abierta y estrella de ocho puntas derivada de `assets/gemma_os.svg`.
-- Tono: preciso, sobrio, técnico-jurídico, directo (español de Colombia).
+- Tono: preciso, sobrio, técnico y directo.
 
 ## Evidence on Hand
 
-- Código fuente real en `/home/emanuel23/GEMMA-OS/`: `enrutador_intenciones.py`, `motor.py`, `adjuntos.py`, `descargar_rama.py`, `vigilancia_rama.py`, `gestion_radicados.py`, `ui_editorial/temas_ui.py`, `ui_editorial/editorial_hud.py`, `ui_editorial/command_deck.py`, `ui_editorial/ventana.py`, `requirements.txt`, `.gitignore`, `instalar_windows.bat`, `instalar_mac.command`, `abrir.sh`.
-- Datos de demostración en consola y vistas previas: los ejemplos de radicados y autos serán sintéticos pero con estructura real de 23 dígitos de la Rama Judicial colombiana, claramente marcados como demostración interactiva.
+- Código fuente principal: `enrutador_intenciones.py`, `motor.py`, `asistente_nucleo.py`, `windows_acciones.py`, `adjuntos.py`, `mira.py`, `companero_pantalla.py`, `ui_html.py`, `gemma_ui.html`, `requirements.txt` e instaladores locales.

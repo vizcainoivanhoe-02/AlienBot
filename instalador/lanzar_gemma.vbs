@@ -1,4 +1,4 @@
-' Abre GEMMA OS sin ventana de consola, usando solo el Python y Node.js incluidos.
+' Abre AlienBot sin ventana de consola, usando solo el Python y Node.js incluidos.
 Option Explicit
 Dim fso, sh, raiz, env, py, cmd
 Set fso = CreateObject("Scripting.FileSystemObject")
@@ -10,7 +10,7 @@ env("PATH") = raiz & "\.venv\Scripts;" & raiz & "\runtime\node22;" & raiz & "\ru
 env("PYTHONUTF8") = "1"
 py = raiz & "\.venv\Scripts\pythonw.exe"
 If Not fso.FileExists(py) Then
-    MsgBox "GEMMA OS no esta instalado correctamente. Ejecuta instalar_windows.bat de nuevo.", 48, "GEMMA OS"
+    MsgBox "AlienBot no esta instalado correctamente. Ejecuta instalar_windows.bat de nuevo.", 48, "AlienBot"
     WScript.Quit 1
 End If
 cmd = """" & py & """ -X utf8 """ & raiz & "\lanzar.pyw"""

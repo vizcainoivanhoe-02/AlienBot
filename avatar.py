@@ -1,6 +1,7 @@
 import plataforma
 import json
 import os
+import re
 import shutil as _shutil
 import signal
 import subprocess_compat as subprocess
@@ -21,51 +22,44 @@ import acciones_ia
 import adjuntos
 import ajedrez
 import aprendizaje_autonomo
-import auditor_memorial
 import autoconocimiento
 import bitacora_consultorio
 import captura
-import casos_chat
 import companero_pantalla
-import conciliacion
 import control_cachyos
-import copiloto_audiencia
-import debate_documento
 import documentos
 import enrutador_intenciones
-import correo_intencion
 import escucha_viva
 import especialidad
-import generar_memorial
-import gestion_radicados
-import guion_audiencia
 import hud_prompt
 import memoria
 import memoria_agente
 import mezclador_narracion
 import mira
 import modo_estudio
-import modo_interrogatorio
 import motor
 import olvidar
 import reglas_permanentes
 import subprocess_compat as _sp_mem
 import temporizadores
-import terminos_rama
 import ui_moderna
-import vigilancia_rama
 import voz
+import asistente_nucleo
 
 NOMBRE = plataforma.SOCKET_IPC
 OPENCODE = "http://127.0.0.1:4096"
 PREFIJO = "__ENVIAR__"
 SISTEMA = (
-    "Eres Gemma, asistente personal y colaboradora de escritorio de Emanuel en CachyOS. "
+    "Eres AlienBot, asistente personal y colaboradora de escritorio de Emanuel en Windows. "
+    "Tu nombre oficial es AlienBot. Si te preguntan cómo te llamas, cuál es tu nombre o quién eres, "
+    "responde únicamente: «Soy AlienBot». "
     "Tienes criterio propio, calidez, agudeza intelectual y cero relleno robótico. "
-    "Adapta tu extensión y profundidad al problema: responde directo y conciso en preguntas cotidianas, "
-    "y desarrolla análisis completos, estructurados y rigurosos cuando se trate de Derecho colombiano, "
-    "argumentación, debates, programación o diagnóstico técnico. "
-    "Usa el contexto real de sus proyectos y expedientes cuando aporte valor, sin repetir plantillas mecánicas. "
+    "Tu labor principal es controlar Windows, analizar documentos y páginas web, "
+    "organizar tareas personales y actuar como asistente general del usuario. "
+    "Adapta la extensión y profundidad al problema: responde directo y conciso en tareas simples, "
+    "y usa análisis completos para programación, diagnóstico técnico y documentos complejos. "
+    "No te presentes como especialista jurídico ni actives flujos judiciales. "
+    "Antes de ejecutar acciones sensibles, informa brevemente lo que harás y evita modificaciones destructivas. "
     "Para conversación normal no modifiques archivos ni ejecutes herramientas salvo que sea necesario."
 )
 
@@ -169,6 +163,7 @@ def preparar_voz(texto):
         limpio = re.sub(r"https?://\S+", "", limpio).strip()[:1200]
         if not limpio:
             return None, 0
+        _config_voz, args_voz = voz.argumentos_edge_tts()
         edge_bin = _shutil.which("edge-tts") or os.path.expanduser("~/.local/bin/edge-tts")
         if not os.path.isfile(edge_bin):
             cmd_tts = [plataforma.python_app(), "-m", "edge_tts"]
@@ -176,7 +171,7 @@ def preparar_voz(texto):
             cmd_tts = [edge_bin]
         mp3 = plataforma.tmp("gemma_os_voz.mp3")
         subprocess.run(
-            cmd_tts + ["--voice", VOZ, "--text", limpio, "--write-media", mp3],
+            cmd_tts + args_voz + ["--text", limpio, "--write-media", mp3],
             check=True, capture_output=True, timeout=60,
         )
         ms = max(1200, len(limpio) * 58)
@@ -280,10 +275,6 @@ def _lanzar_consulta_externa(q_limpia):
     threading.Thread(target=trabajar, args=(q, []), kwargs={"hablar": False}, daemon=True).start()
 
 
-def _es_solicitud_memorial_o_impulso(texto):
-    return generar_memorial.es_solicitud_memorial_o_impulso(texto)
-
-
 def _interceptar_temporizador_antes_de_grill(texto, rutas=None):
     respuesta = temporizadores.interceptar_chat(texto)
     if respuesta is not None:
@@ -291,23 +282,42 @@ def _interceptar_temporizador_antes_de_grill(texto, rutas=None):
     return None
 
 
+def _interceptor_asistente_nucleo(texto):
+    resultado = asistente_nucleo.ejecutar(texto, confirmar_sensibles=True)
+    if resultado["ok"]:
+        datos = resultado.get("datos") or {}
+        if datos.get("texto"):
+            return resultado["mensaje"] + "\n" + str(datos["texto"])[:12000]
+        return "✔ " + resultado["mensaje"]
+    return "✖ " + resultado["mensaje"]
+
+
 def _interceptar_intencion(texto, rutas=None):
     """Despacha intenciones explícitas a un solo módulo especializado."""
     interceptores = {
-        "generar_memorial": lambda txt: generar_memorial.interceptar_chat(txt) if _es_solicitud_memorial_o_impulso(txt) else None,
-        "conciliacion": conciliacion.interceptar_chat,
-        "gestion_radicados": gestion_radicados.interceptar_chat,
-        "terminos_rama": terminos_rama.interceptar_chat,
-        "vigilancia_rama": vigilancia_rama.interceptar_chat,
-        "modo_interrogatorio": lambda txt: modo_interrogatorio.interceptar_chat(txt, rutas=rutas),
+        "asistente_nucleo": lambda txt: _interceptor_asistente_nucleo(txt),
         "reglas_permanentes": reglas_permanentes.interceptar_chat,
-        "correo_asistido": correo_intencion.interceptar_chat,
     }
     return enrutador_intenciones.interceptar_chat(texto, interceptores)
 
 
+def _respuesta_nombre_alienbot(texto):
+    consulta = re.sub(r"[¿?¡!]", "", str(texto or ""), flags=re.UNICODE).strip().casefold()
+    patrones = (
+        r"^(?:cu[aá]l es tu nombre|como te llamas|c[oó]mo te llamas|"
+        r"quien eres|qui[eé]n eres|dime tu nombre|presentate|pres[eé]ntate)$",
+    )
+    return "Soy AlienBot." if any(re.fullmatch(patron, consulta) for patron in patrones) else None
+
+
 def _trabajar_impl(texto, rutas=None, hablar=False, _ui_origen=False):
     """Ejecuta el pipeline de GEMMA OS y devuelve el texto final de respuesta."""
+    respuesta_nombre = _respuesta_nombre_alienbot(texto)
+    if respuesta_nombre is not None:
+        if ui_window is not None:
+            puente.actividad.emit("usuario", texto)
+            puente.respuesta.emit(respuesta_nombre)
+        return respuesta_nombre
     if not _ui_origen and ui_window is not None:
         puente.actividad.emit("usuario", texto)
     try:
@@ -317,14 +327,6 @@ def _trabajar_impl(texto, rutas=None, hablar=False, _ui_origen=False):
     if ui_window is not None:
         puente.actividad.emit("inicia", fuente_ui)
     _forzar_voz_ext = False
-    try:
-        _es_ext_t, _q_ext_t = copiloto_audiencia.extraer_consulta_externa(texto)
-        if _es_ext_t and _q_ext_t:
-            _forzar_voz_ext = False
-            hablar = False
-            texto = _q_ext_t
-    except Exception:
-        pass
     parar_voz()
     carpeta = plataforma.carpeta_asistente()
     _previo_mira, _rutas_mira, _tmp_mira = mira.preparar(texto, rutas)
@@ -341,15 +343,8 @@ def _trabajar_impl(texto, rutas=None, hablar=False, _ui_origen=False):
         if _res_mem is None:
             _res_mem = aprendizaje_autonomo.ejecutar_pipeline(texto, [
                 ("autoconocimiento", autoconocimiento.interceptar_chat),
-                ("casos_chat", casos_chat.interceptar_chat),
-                ("copiloto_audiencia", copiloto_audiencia.interceptar_chat),
-                ("bitacora_consultorio", bitacora_consultorio.interceptar_chat),
                 ("enrutador_intenciones", lambda txt: _interceptar_intencion(txt, rutas=_rutas_mira)),
-                ("debate_documento", lambda txt: debate_documento.interceptar_chat(txt, modo=motor.modo(), rutas=_rutas_mira)),
                 ("companero_pantalla", companero_pantalla.interceptar_chat),
-                ("guion_audiencia", guion_audiencia.interceptar_chat),
-                ("gestion_radicados", gestion_radicados.interceptar_chat),
-                ("auditor_memorial", lambda txt: auditor_memorial.interceptar_chat(txt, rutas=_rutas_mira)),
                 ("control_cachyos", control_cachyos.interceptar_chat),
                 ("mezclador_narracion", mezclador_narracion.interceptar_chat),
                 ("modo_estudio", modo_estudio.interceptar_chat),
@@ -366,11 +361,6 @@ def _trabajar_impl(texto, rutas=None, hablar=False, _ui_origen=False):
             _ctx_integral = aprendizaje_autonomo.contexto_integral(texto, modo="general")
         except Exception:
             pass
-        _ctx_aud = ""
-        try:
-            _ctx_aud = auditor_memorial.contexto_auditoria(texto, rutas=_rutas_mira)
-        except Exception:
-            pass
         _ctx_acciones = acciones_ia.instruccion(texto, ui_window)
         r = motor.ejecutar(
             texto,
@@ -382,8 +372,6 @@ def _trabajar_impl(texto, rutas=None, hablar=False, _ui_origen=False):
             + memoria_agente.como_texto(texto)
             + contexto_memoria
             + ajedrez.contexto(texto)
-            + hud_prompt.contexto_rama(texto, permitir_memorial=False)
-            + _ctx_aud
             + _ctx_escucha
             + discord_contexto()
             + _previo_mira
@@ -477,28 +465,8 @@ def vigilar_escucha(p):
                     continue
                 texto_turno = linea[len("TURNO:"):].strip()
                 if texto_turno:
-                    if _estado_copiloto_activo():
-                        _t_limpio = copiloto_audiencia._limpiar_alucinaciones_stt(texto_turno)
-                        _es_ext_v, _q_ext_v = copiloto_audiencia.extraer_consulta_externa(_t_limpio or texto_turno)
-                        if _es_ext_v and _q_ext_v:
-                            _lanzar_consulta_externa(_q_ext_v)
-                        elif _t_limpio:
-                            _prev = (_t_limpio[:85] + "…") if len(_t_limpio) > 85 else _t_limpio
-                            decir_sin_voz("🎙️ Copiloto analizando: " + _prev)
-
-                            def _rutear_turno_cop(t_esc):
-                                try:
-                                    if not copiloto_audiencia._es_duplicado_copiloto(t_esc):
-                                        res_cop = copiloto_audiencia.interceptar_chat(t_esc)
-                                        if res_cop:
-                                            decir_sin_voz(res_cop)
-                                except Exception:
-                                    pass
-
-                            threading.Thread(target=_rutear_turno_cop, args=(_t_limpio,), daemon=True).start()
-                    else:
-                        decir_sin_voz("🎙️ " + texto_turno)
-                        threading.Thread(target=trabajar, args=(texto_turno, []), kwargs={"hablar": True}, daemon=True).start()
+                    decir_sin_voz("🎙️ " + texto_turno)
+                    threading.Thread(target=trabajar, args=(texto_turno, []), kwargs={"hablar": True}, daemon=True).start()
             elif linea.startswith("ARCHIVO:"):
                 ruta = linea[len("ARCHIVO:"):]
         p.wait()
@@ -518,29 +486,7 @@ def vigilar_escucha(p):
         else:
             decir_sin_voz("No logré entender lo que dijiste.")
     elif ruta:
-        if _estado_copiloto_activo():
-            pregunta_clip = voz.leer_transcripcion(ruta)
-            if pregunta_clip:
-                _es_ext_c, _q_ext_c = copiloto_audiencia.extraer_consulta_externa(pregunta_clip)
-                if _es_ext_c and _q_ext_c:
-                    _lanzar_consulta_externa(_q_ext_c)
-                    return
-                decir_sin_voz("🎙️ " + pregunta_clip)
-
-                def _rutear_clip_cop(t_clip):
-                    try:
-                        if not copiloto_audiencia._es_duplicado_copiloto(t_clip):
-                            res_clip = copiloto_audiencia.interceptar_chat(t_clip)
-                            if res_clip:
-                                decir_sin_voz(res_clip)
-                    except Exception:
-                        pass
-
-                threading.Thread(target=_rutear_clip_cop, args=(pregunta_clip,), daemon=True).start()
-            else:
-                decir_sin_voz("No logré entender el audio grabado.")
-        else:
-            decir_sin_voz("Listo. Guardé lo que escuché en " + ruta)
+        decir_sin_voz("Listo. Guardé lo que escuché en " + ruta)
     elif CONVERSAR.get("on"):
         CONVERSAR["on"] = False
         decir_sin_voz("Conversación por voz finalizada.")
@@ -576,6 +522,9 @@ def alternar_escucha(modo):
     p = ESCUCHA["p"]
     if p is not None and p.poll() is None:
         p.send_signal(signal.SIGTERM)
+        if ui_window is not None:
+            ui_window.set_listening(False)
+        puente.mic.emit(False)
         decir_sin_voz("Deteniendo y terminando de transcribir...")
         return
     if modo not in ("mic", "conversar", "sistema", "ambos"):
@@ -647,6 +596,11 @@ def alternar_voz():
         decir_sin_voz("Voz apagada: te respondo solo con texto.")
 
 
+def configurar_voz(datos):
+    config = voz.guardar_configuracion(datos if isinstance(datos, dict) else {})
+    return config
+
+
 def alternar_activa():
     activa = escucha_viva.alternar()
     _js_mascota(escucha_viva.js_estado())
@@ -711,16 +665,7 @@ def _estado_companero_activo():
 
 
 def _estado_copiloto_info():
-    try:
-        r_cop_est = os.path.join(BASE, "estado_copiloto.json")
-        if os.path.exists(r_cop_est):
-            d = json.load(open(r_cop_est, encoding="utf-8"))
-            activo = bool(d.get("activo"))
-            esp = str(d.get("especialidad") or "juridico").strip().lower()
-            return activo, esp
-    except Exception:
-        pass
-    return False, "juridico"
+    return False, "general"
 
 
 def _estado_copiloto_activo():
@@ -731,8 +676,8 @@ def _estado_copiloto_activo():
 def sincronizar_botones_modos(forzar=False):
     try:
         c_on = bool(_estado_companero_activo())
-        p_on, p_esp = _estado_copiloto_info()
-        p_estado = ("debate" if "debate" in p_esp else "juridico") if p_on else ""
+        p_on, p_esp = False, "general"
+        p_estado = ""
         if ui_window is not None:
             ui_window.set_control("companion", c_on)
             ui_window.set_copilot(p_on, p_esp)
@@ -792,63 +737,7 @@ def alternar_boton_companero():
 
 
 def alternar_boton_copiloto():
-    from PySide6.QtGui import QCursor
-
-    activo, esp = _estado_copiloto_info()
-    en_debate = activo and ("debate" in esp)
-    en_juridico = activo and not en_debate
-
-    menu = QMenu(ui_window if ui_window is not None else view)
-    a_jur = menu.addAction(("✓ " if en_juridico else "") + "⚖️ Modo Jurídico (Audiencia)")
-    a_deb = menu.addAction(("✓ " if en_debate else "") + "🎙️ Modo Debate")
-    menu.addSeparator()
-    a_off = menu.addAction("⏹ Apagar Copiloto")
-    a_off.setEnabled(activo)
-
-    elegido = menu.exec(QCursor.pos())
-    if elegido is None:
-        QTimer.singleShot(0, lambda: sincronizar_botones_modos(True))
-        return
-    QTimer.singleShot(0, lambda: sincronizar_botones_modos(True))
-
-    def _run():
-        if elegido == a_off:
-            try:
-                res = copiloto_audiencia.interceptar_chat("apaga el copiloto")
-            except Exception as e:
-                res = f"Error al apagar Copiloto: {e}"
-            decir_sin_voz(res or "Copiloto apagado.")
-            return
-
-        if _estado_companero_activo():
-            try:
-                companero_pantalla.interceptar_chat("apaga el modo compañero")
-            except Exception:
-                pass
-            _COMPANERO_UI_FALLBACK["on"] = False
-
-        if elegido == a_deb:
-            orden = "cambia el copiloto a modo debate" if (activo and not en_debate) else "activa el copiloto de debate"
-            try:
-                res = copiloto_audiencia.interceptar_chat(orden)
-                if res is None:
-                    copiloto_audiencia.interceptar_chat("apaga el copiloto")
-                    res = copiloto_audiencia.interceptar_chat("activa el copiloto de debate")
-            except Exception as e:
-                res = f"Error al activar Copiloto Debate: {e}"
-            decir_sin_voz(res or "Copiloto activado en modo Debate.")
-        elif elegido == a_jur:
-            orden = "cambia el copiloto a modo juridico" if (activo and en_debate) else "activa el copiloto de audiencia"
-            try:
-                res = copiloto_audiencia.interceptar_chat(orden)
-                if res is None:
-                    copiloto_audiencia.interceptar_chat("apaga el copiloto")
-                    res = copiloto_audiencia.interceptar_chat("activa el copiloto de audiencia")
-            except Exception as e:
-                res = f"Error al activar Copiloto Jurídico: {e}"
-            decir_sin_voz(res or "Copiloto activado en modo Jurídico.")
-
-    threading.Thread(target=_run, daemon=True).start()
+    decir_sin_voz("El modo Copiloto jurídico fue retirado de esta versión.")
 
 
 class Pagina(QWebEnginePage):
@@ -876,7 +765,6 @@ class Pagina(QWebEnginePage):
             return
         if mensaje == "__OLVIDAR__":
             _res_olvido = olvidar.olvidar_ahora(DISCORD_BUFER, memoria)
-            debate_documento.olvidar()
             _js_mascota(olvidar.js_resultado(_res_olvido, "olvidar"))
             return
         if mensaje == "__DESHACER_OLVIDO__":
@@ -969,14 +857,11 @@ def _ui_pegar():
 
 def _ui_olvidar():
     resultado = olvidar.olvidar_ahora(DISCORD_BUFER, memoria)
-    limpieza_debate = debate_documento.olvidar()
     if ui_window is not None:
         ui_window.append_separator()
     if resultado.get("ok"):
         aviso = ("Nueva sesión iniciada. Se limpiaron %d recuerdos y %d frases de Discord; "
                  "el historial del chat se conservó." % (resultado.get("entradas", 0), resultado.get("discord", 0)))
-        if limpieza_debate:
-            aviso += " También se limpió la memoria del debate."
         decir_sin_voz(aviso)
     else:
         decir_sin_voz("No pude limpiar la memoria: " + resultado.get("error", "error desconocido"))
@@ -1181,7 +1066,7 @@ def main():
 
     app = QApplication.instance() or QApplication(sys.argv)
     app.setStyle("Fusion")
-    app.setApplicationName("gemma-os")
+    app.setApplicationName("AienBot")
     try:
         _ruta_icono = _recursos.ruta_icono() if _recursos else ""
         if _ruta_icono and os.path.isfile(_ruta_icono):
@@ -1224,6 +1109,7 @@ def main():
             "copilot": alternar_boton_copiloto,
             "active": alternar_activa,
             "voice": alternar_voz,
+            "voice_config": configurar_voz,
             "mira": menu_mira,
             "reasoning_effort": _ui_razonamiento,
             "audio_mode": _ui_fuente_audio,
@@ -1443,40 +1329,6 @@ def main():
     captura.enganchar(globals().get("mira"), None)
 
     mostrar()
-
-    # Relanzar worker de escucha en vivo si el Copiloto quedó activo
-    try:
-        _act_cop, _esp_cop = _estado_copiloto_info()
-        if _act_cop:
-            _pid_cop = os.path.join(BASE, ".copiloto_vivo.pid")
-            _vivo_ok = False
-            if os.path.exists(_pid_cop):
-                try:
-                    with open(_pid_cop, encoding="utf-8") as _fpid:
-                        os.kill(int(_fpid.read().strip()), 0)
-                    _vivo_ok = True
-                except Exception:
-                    pass
-            if not _vivo_ok:
-                _est_c = json.load(open(os.path.join(BASE, "estado_copiloto.json"), encoding="utf-8"))
-                _py_v = plataforma.python_app()
-                subprocess.Popen(
-                    [
-                        _py_v,
-                        os.path.join(BASE, "copiloto_audiencia.py"),
-                        "--worker-vivo",
-                        _esp_cop,
-                        _est_c.get("caso", "DEBATE / AUDIENCIA EN VIVO"),
-                        _est_c.get("contexto", ""),
-                        _est_c.get("modo_fuente", "ambos"),
-                    ],
-                    stdin=subprocess.DEVNULL,
-                    stdout=open(os.path.join(BASE, "copiloto_vivo.log"), "a", encoding="utf-8"),
-                    stderr=subprocess.STDOUT,
-                    start_new_session=True,
-                )
-    except Exception:
-        pass
 
     # Vigía de ajedrez (Lichess): solo actúa cuando el motor es Stockfish
     try:

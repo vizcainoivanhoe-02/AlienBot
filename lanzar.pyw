@@ -89,7 +89,7 @@ except SystemExit:
 except BaseException:
     traceback.print_exc()
     _avisar(
-        "GEMMA OS se cerro por un error.\n\n"
+        "AlienBot se cerro por un error.\n\n"
         "El detalle quedo guardado en:\n%s\n\n"
         "Envia ese archivo a quien te dio el asistente." % LOG
     )

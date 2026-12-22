@@ -13,6 +13,7 @@ python-dotenv==1.2.4
 faster-whisper==1.2.1
 SpeechRecognition
 edge-tts
+vosk
 
 # Discord
 py-cord==2.8.1
@@ -24,3 +25,11 @@ python-chess
 # Reemplazos multiplataforma de programas de Linux
 PyMuPDF          # reemplaza pdftotext y pdftoppm
 sounddevice      # reemplaza parec, arecord, pw-record
+psutil
+pycaw
+comtypes
+
+# Navegación avanzada de Windows y navegador
+pywinauto
+pyautogui
+playwright

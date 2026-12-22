@@ -122,6 +122,22 @@ class HistorialEditorialHUD(QFrame):
                 continue
         return res
 
+    def eliminar_todo(self) -> int:
+        eliminadas = 0
+        if not os.path.isdir(self._carpeta):
+            return 0
+        for nombre in os.listdir(self._carpeta):
+            if not nombre.endswith(".json"):
+                continue
+            ruta = os.path.join(self._carpeta, nombre)
+            try:
+                os.remove(ruta)
+                eliminadas += 1
+            except OSError:
+                continue
+        self.recargar()
+        return eliminadas
+
     def recargar(self) -> None:
         while self._lista_layout.count():
             item = self._lista_layout.takeAt(0)

@@ -106,9 +106,13 @@ def verificar() -> None:
 
 def empaquetar() -> None:
     import subprocess
-    salida = RAIZ / "GEMMA-OS-Windows.zip"
-    versionados = set(subprocess.run(["git", "ls-files"], cwd=RAIZ, capture_output=True,
-                                     text=True, check=True).stdout.splitlines())
+    salida = RAIZ / "AlienBot-Prueba-Windows.zip"
+    versionados = set()
+    try:
+        versionados = set(subprocess.run(["git", "ls-files"], cwd=RAIZ, capture_output=True,
+                                         text=True, check=True).stdout.splitlines())
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        versionados = set()
     print(f"Creando {salida.name}...")
     with zipfile.ZipFile(salida, "w", zipfile.ZIP_DEFLATED) as zf:
         for p in sorted(RAIZ.rglob("*")):
@@ -117,8 +121,8 @@ def empaquetar() -> None:
             rel = p.relative_to(RAIZ)
             if not incluir_en_paquete(rel, versionados):
                 continue
-            zf.write(p, Path("GEMMA-OS") / rel)
-        zf.writestr("GEMMA-OS/radicados.json", '{"procesos": []}\n')
+            zf.write(p, Path("AlienBot") / rel)
+        zf.writestr("AlienBot/radicados.json", '{"procesos": []}\n')
     print(f"Listo: {salida} ({salida.stat().st_size // 1_000_000} MB)")
 
 

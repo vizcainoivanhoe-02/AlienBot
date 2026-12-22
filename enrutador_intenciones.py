@@ -82,6 +82,17 @@ _RE_REINTENTO_EXPLICITO_RAMA = re.compile(
     re.I,
 )
 
+_RE_CONTROL_WINDOWS = re.compile(
+    r"\b(?:abre|abrir|inicia|iniciar|cierra|cerrar|sube|subir|baja|bajar|"
+    r"captura|leer|lee|busca|buscar|crea|crear|genera|generar)\b.*"
+    r"\b(?:aplicacion|aplicación|explorador|archivos|carpeta|notepad|"
+    r"calculadora|terminal|navegador|chrome|edge|word|excel|powerpoint|"
+    r"vscode|codigo|código|volumen|sonido|pantalla|internet|web|imagen|documento)\b"
+    r"|^\s*(?:abre|abrir|inicia|iniciar)\s+(?:explorador|carpeta|archivos|notepad|"
+    r"bloc de notas|calculadora|terminal|chrome|edge|word|excel)\b",
+    re.I,
+)
+
 _OBJETOS_MEMORIAL = (
     "memorial", "impulso procesal", "pronto despacho", "demanda", "recurso",
     "contestacion", "sustitucion de poder", "subsanacion",
@@ -148,38 +159,13 @@ def clasificar_intencion(texto):
     # Comandos explícitos de control/configuración
     if _RE_REGLA_NUEVA.search(original) or _RE_REGLA_GESTION.search(t):
         return "reglas_permanentes"
-    if _RE_GRILL.match(original):
-        return "modo_interrogatorio"
+    if _RE_CONTROL_WINDOWS.search(original):
+        return "asistente_nucleo"
 
     # Las preguntas puramente conceptuales o explicativas van al motor IA general
     if _RE_EXPLICACION.match(t):
         return None
 
-    if _RE_ORDEN_CORREO.search(t) and not re.search(r"[?¿]", original):
-        return "correo_asistido"
-
-    tiene_objeto_memorial = any(objeto in t for objeto in _OBJETOS_MEMORIAL)
-    if tiene_objeto_memorial and _RE_ACCION.search(t):
-        return "generar_memorial"
-
-    if _RE_GESTION_RADICADOS.search(t) and not tiene_objeto_memorial:
-        return "gestion_radicados"
-
-    tiene_clave_conciliacion = any(clave in t for clave in _CLAVES_CONCILIACION)
-    accion = bool(_RE_ACCION.search(t))
-    if tiene_clave_conciliacion and not re.search(r"\b(?:memorial|impulso procesal)\b", t):
-        if accion or any(clave in t for clave in ("convocante", "convocado")):
-            return "conciliacion"
-
-    if any(clave in t for clave in _CLAVES_TERMINOS):
-        return "terminos_rama"
-    if re.search(r"\b(?:calcula|calcular|computa|computar|registra|anota)\b", t) and re.search(
-        r"\b(?:\d{1,2}|un|uno|una|dos|tres|cuatro|cinco|diez|quince|veinte|treinta)\s+dias(?:\s+habiles)?\b", t
-    ):
-        return "terminos_rama"
-
-    if es_orden_revision_rama(original):
-        return "vigilancia_rama"
     return None
 
 

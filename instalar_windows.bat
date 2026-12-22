@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Instalador de GEMMA OS
+title Instalador de AlienBot
 setlocal
 cd /d "%~dp0"
 set "RAIZ=%~dp0"
@@ -13,7 +13,7 @@ echo inicio %date% %time% > "%LOG%"
 
 cls
 echo.
-echo   GEMMA OS - Instalador
+echo   AlienBot - Instalador de prueba
 echo   ---------------------
 echo.
 
@@ -54,7 +54,7 @@ if errorlevel 1 goto fallo
 echo   [4/4] Instalación completada.
 echo fin correcto >> "%LOG%"
 echo.
-choice /c SN /n /m "  ¿Abrir GEMMA OS ahora? (S/N): "
+choice /c SN /n /m "  ¿Abrir AlienBot ahora? (S/N): "
 if errorlevel 2 goto fin
 start "" wscript.exe "%RAIZ%\instalador\lanzar_gemma.vbs"
 :fin

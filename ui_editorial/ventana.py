@@ -379,14 +379,14 @@ class EditorialAvatarWindow(QMainWindow):
         self._last_submitted_turn_id = ""
         self._pending_source = ""
         self._engine_current_mode = self.engines[0][0] if self.engines else ""
-        self.setWindowTitle("GEMMA OS")
+        self.setWindowTitle("AienBot")
         self.setMinimumSize(500, 640)
         self.resize(620, 820)
         self.setAcceptDrops(True)
         self.setWindowIcon(QIcon(resolver_ruta_asset(
-            "assets/gemma_os.ico" if os.name == "nt"
+            "assets/aienbot.ico" if os.name == "nt"
             else "assets/gemma_os.icns" if sys.platform == "darwin"
-            else "assets/gemma_os.png"
+            else "assets/aienbot.png"
         )))
         app = QApplication.instance()
         if app:

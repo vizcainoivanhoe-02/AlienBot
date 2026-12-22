@@ -34,7 +34,7 @@ MOTORES_EDITORIAL = {
 
 def _resolver_logo_default() -> str:
     base = getattr(sys, "_MEIPASS", os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-    return os.path.join(base, "assets", "gemma_os.png")
+    return os.path.join(base, "assets", "aienbot.png")
 
 
 def info_motor_editorial(nombre: str) -> tuple[str, str]:

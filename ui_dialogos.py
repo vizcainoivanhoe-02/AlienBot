@@ -650,11 +650,11 @@ class ModernAvatarWindow(QMainWindow):
         self._update_url = ""
         self._update_message = ""
         self._update_notice_dismissed = False
-        self.setWindowTitle("GEMMA OS")
+        self.setWindowTitle("AienBot")
         icono = resolver_ruta_asset(
-            "assets/gemma_os.ico" if os.name == "nt"
+            "assets/aienbot.ico" if os.name == "nt"
             else "assets/gemma_os.icns" if sys.platform == "darwin"
-            else "assets/gemma_os.png"
+            else "assets/aienbot.png"
         )
         if icono:
             self.setWindowIcon(QIcon(icono))

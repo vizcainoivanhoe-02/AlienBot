@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GEMMA OS</title>
+  <title>AlienBot</title>
   <script src="assets/web/tailwind.js"></script>
   <link href="assets/web/fonts.css" rel="stylesheet" />
   <script>
@@ -258,7 +258,7 @@
       from { opacity: 0; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }
     }
-  /* ===== Ajustes para correr dentro de la ventana de GEMMA OS ===== */
+  /* ===== Ajustes para correr dentro de la ventana de AlienBot ===== */
 html, body { height: 100%; }
 body { padding: 0 !important; display: block !important; overflow: hidden; }
 #appWindow { border-radius: 0 !important; box-shadow: none !important; border-left: 0 !important; border-right: 0 !important; }
@@ -280,7 +280,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
 .amb i { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: var(--g-glow); transition: opacity .3s ease; }
 .amb i:nth-child(1) { width: 52vw; height: 52vw; max-width: 680px; max-height: 680px; top: -16%; right: -10%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 95%, transparent) 0%, transparent 70%); }
 .amb i:nth-child(2) { width: 44vw; height: 44vw; max-width: 560px; max-height: 560px; bottom: -18%; left: -8%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 70%, transparent) 0%, transparent 72%); }
-#appWindow { position: relative; z-index: 1; background-color: transparent !important; }
+#appWindow { position: relative; z-index: 1; }
 .theme-card, .theme-elevated, .carousel-shell {
   background-color: color-mix(in srgb, var(--bg-card) var(--g-alpha), transparent) !important;
   backdrop-filter: blur(var(--g-blur)) saturate(145%);
@@ -288,6 +288,453 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10);
 }
 .g-range { width: 100%; accent-color: var(--accent); }
+
+/* Pantalla principal del asistente */
+#view-asistente.assistant-workspace {
+  gap: 12px;
+  padding: 16px;
+  background:
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px),
+    radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 34%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+#view-asistente #kpiRow.assistant-status-rail {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+#view-asistente #kpiRow.assistant-status-rail > div {
+  min-height: 58px;
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--bg-card) 82%, transparent);
+}
+#view-asistente .assistant-engine-block {
+  border-radius: 12px;
+}
+#view-asistente .carousel-shell {
+  height: 70px;
+  border-radius: 12px;
+}
+#view-asistente .carousel-shell + .theme-card {
+  border-radius: 10px;
+}
+#view-asistente #chatFeed.assistant-chat {
+  min-height: 180px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+#view-asistente #chatFeed.assistant-chat:empty {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+#view-asistente #chatFeed.assistant-chat:empty::before {
+  content: "Hola, ¿cómo te puedo ayudar?";
+  max-width: 340px;
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  padding-bottom: 3px;
+}
+#view-asistente #chatFeed.assistant-chat:empty::after {
+  content: "Pide controlar Windows, analizar un documento o buscar información en la web.";
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.jarvis-core {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  isolation: isolate;
+  filter: drop-shadow(0 0 22px color-mix(in srgb, var(--accent) 24%, transparent));
+  transition: filter 180ms ease, transform 180ms ease;
+}
+.jarvis-core::before,
+.jarvis-core::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.jarvis-core::before {
+  border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
+  background:
+    repeating-conic-gradient(from 0deg,
+      color-mix(in srgb, var(--accent) 72%, transparent) 0 1deg,
+      transparent 1deg 8deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 72%, #000 73% 79%, transparent 80%);
+  mask: radial-gradient(circle, transparent 0 72%, #000 73% 79%, transparent 80%);
+  animation: core-rotate 18s linear infinite;
+}
+.jarvis-core::after {
+  inset: 22px;
+  border: 1px dashed color-mix(in srgb, var(--active-state) 48%, transparent);
+  box-shadow:
+    inset 0 0 28px color-mix(in srgb, var(--accent) 10%, transparent),
+    0 0 18px color-mix(in srgb, var(--accent) 12%, transparent);
+  animation: core-counter-rotate 11s linear infinite;
+}
+.jarvis-core-shell {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--accent) 68%, transparent);
+  background:
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--accent) 20%, transparent) 0 8%, transparent 9%),
+    radial-gradient(circle, color-mix(in srgb, var(--bg-card) 82%, var(--accent) 18%) 0 44%, transparent 45%);
+  box-shadow:
+    inset 0 0 32px color-mix(in srgb, var(--accent) 18%, transparent),
+    0 0 26px color-mix(in srgb, var(--accent) 18%, transparent);
+  z-index: 2;
+  transition: transform 100ms linear, box-shadow 180ms ease;
+  transform: scale(calc(1 + var(--audio-level, 0) * 0.12));
+  transform-style: preserve-3d;
+  perspective: 600px;
+}
+.jarvis-core {
+  perspective: 700px;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--tilt-y, 0) * 1deg)) rotateY(calc(var(--tilt-x, 0) * 1deg));
+  transition: transform 120ms linear;
+}
+.jarvis-orbit-3d {
+  position: absolute;
+  width: 92%;
+  height: 38%;
+  border: 1px solid color-mix(in srgb, var(--active-state) 48%, transparent);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 20%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+.jarvis-orbit-3d.one {
+  transform: rotateX(68deg) rotateZ(8deg);
+  animation: orbit-float-one 7s ease-in-out infinite;
+}
+.jarvis-orbit-3d.two {
+  transform: rotateX(68deg) rotateZ(98deg);
+  animation: orbit-float-two 9s ease-in-out infinite reverse;
+}
+.jarvis-orbit-3d.three {
+  width: 74%;
+  height: 74%;
+  transform: translateZ(18px) rotateY(58deg);
+  border-style: dashed;
+  animation: core-counter-rotate 14s linear infinite;
+}
+@keyframes orbit-float-one {
+  50% { transform: rotateX(76deg) rotateZ(188deg) translateZ(8px); }
+}
+@keyframes orbit-float-two {
+  50% { transform: rotateX(58deg) rotateZ(278deg) translateZ(-6px); }
+}
+.jarvis-core-shell::before,
+.jarvis-core-shell::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.jarvis-core-shell::before {
+  inset: 18px;
+  border: 2px solid color-mix(in srgb, var(--active-state) 58%, transparent);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  animation: core-pulse 2.4s ease-in-out infinite;
+}
+.jarvis-core-shell::after {
+  display: none;
+}
+.jarvis-core-icon {
+  position: relative;
+  z-index: 4;
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle, rgba(94, 234, 212, 0.14), rgba(0, 0, 0, 0.22));
+  box-shadow:
+    0 0 18px rgba(94, 234, 212, 0.26),
+    inset 0 0 12px rgba(94, 234, 212, 0.12);
+}
+.jarvis-core-icon img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 7px rgba(94, 234, 212, 0.46))
+    saturate(0.9);
+}
+.jarvis-status-ring {
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  overflow: visible;
+  pointer-events: none;
+  animation: core-rotate 16s linear infinite;
+}
+.jarvis-status-ring circle {
+  fill: transparent;
+  stroke: rgba(94, 234, 212, 0.38);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 9;
+  filter: drop-shadow(0 0 4px rgba(94, 234, 212, 0.58));
+}
+.jarvis-status-ring text {
+  fill: #86efac;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  text-shadow: 0 0 7px rgba(134, 239, 172, 0.76);
+}
+.jarvis-state {
+  display: none;
+}
+.jarvis-core[data-state="listening"] {
+  filter: drop-shadow(0 0 34px color-mix(in srgb, var(--active-state) 48%, transparent));
+}
+.jarvis-core[data-state="listening"] .jarvis-core-shell {
+  box-shadow:
+    inset 0 0 38px color-mix(in srgb, var(--active-state) 24%, transparent),
+    0 0 38px color-mix(in srgb, var(--active-state) 32%, transparent);
+  animation: core-listening 1.1s ease-in-out infinite;
+}
+.jarvis-core[data-state="processing"] .jarvis-core-shell {
+  animation: core-processing 720ms linear infinite;
+}
+.jarvis-core[data-state="responding"] .jarvis-core-shell {
+  box-shadow:
+    inset 0 0 42px color-mix(in srgb, var(--accent) 28%, transparent),
+    0 0 46px color-mix(in srgb, var(--accent) 42%, transparent);
+  animation: core-speaking 620ms ease-in-out infinite;
+}
+#compactCore {
+  height: 250px;
+  align-items: center;
+  justify-content: center;
+  cursor: move;
+  -webkit-user-select: none;
+  user-select: none;
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 58%);
+}
+#compactCore:not(.hidden) {
+  display: flex;
+}
+#compactCore .jarvis-core {
+  width: 220px;
+  height: 220px;
+}
+@keyframes core-rotate { to { transform: rotate(360deg); } }
+@keyframes core-counter-rotate { to { transform: rotate(-360deg); } }
+@keyframes core-pulse { 50% { transform: scale(1.08); opacity: 0.72; } }
+@keyframes core-listening {
+  50% { transform: scale(calc(1 + var(--audio-level, 0.08) * 0.24)); }
+}
+@keyframes core-processing {
+  to { transform: rotate(360deg); }
+}
+@keyframes core-speaking {
+  50% { transform: scale(1.08); filter: brightness(1.18); }
+}
+#view-asistente #chatFeed > div {
+  max-width: 88%;
+}
+#view-asistente #chatFeed > div[style*="--bg-elevated"] {
+  align-self: flex-end;
+}
+#mainFooter #commandForm {
+  min-height: 48px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent) !important;
+}
+#mainFooter #commandInput {
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+@media (max-width: 900px) {
+  #view-asistente.assistant-workspace {
+    padding: 12px;
+  }
+  #view-asistente #kpiRow.assistant-status-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #view-asistente #chatFeed > div {
+    max-width: 96%;
+  }
+}
+
+/* Cabecera profesional propia */
+#appHeader.app-header {
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: minmax(210px, 0.75fr) minmax(430px, 1.7fr) minmax(220px, 0.75fr);
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--bg-card) 88%, transparent) !important;
+  border-bottom: 1px solid var(--border-hairline);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+#appHeader .app-brand {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#appHeader .app-brand-mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: 11px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+#appHeader .app-brand-mark img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+#appHeader .app-brand-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+#appHeader .app-brand-name {
+  font-size: 13.5px;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+#appHeader .app-brand-context {
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#appHeader .app-nav {
+  width: max-content;
+  max-width: 100%;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-elevated) 82%, transparent) !important;
+  overflow-x: auto;
+}
+#appHeader .tab-btn {
+  height: 34px;
+  min-width: fit-content;
+  border-radius: 7px;
+  padding: 0 10px !important;
+  border: 1px solid transparent;
+  font-size: 11.5px;
+}
+#appHeader .tab-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hairline);
+}
+#appHeader .app-actions {
+  min-width: 0;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#appHeader .aienbot-presence {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bg-elevated) 86%, transparent);
+  flex: 0 0 auto;
+}
+#appHeader .aienbot-presence img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  object-position: center 22%;
+  border-radius: 8px;
+  border: 1px solid var(--active-border);
+  background: #080a12;
+}
+#appHeader .aienbot-presence span {
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+#appHeader .app-theme {
+  border-radius: 10px !important;
+  background: var(--bg-elevated) !important;
+}
+#appHeader #toggleCompactBtn {
+  height: 36px;
+  border-radius: 9px !important;
+}
+
+@media (max-width: 1180px) {
+  #appHeader.app-header {
+    grid-template-columns: 190px minmax(360px, 1fr) auto;
+    gap: 10px;
+  }
+  #appHeader #activeThemeLabel,
+  #appHeader #toggleCompactBtn > span:not(.hidden),
+  #appHeader #toggleCompactBtn kbd {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  #appHeader.app-header {
+    grid-template-columns: minmax(180px, 1fr) auto;
+    gap: 8px;
+  }
+  #appHeader .app-nav {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-self: stretch;
+    order: 3;
+  }
+  #appHeader .app-actions {
+    grid-column: 2;
+  }
+}
   </style>
 </head>
 <body class="h-screen overflow-hidden">
@@ -299,46 +746,43 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
       <span id="topPaletteCaption" class="font-medium" style="color: var(--text-secondary);">Paleta activa · Nordic Slate &amp; Iris</span>
     </span>
-    <span class="font-mono">Alt+T Tema · ←/→ Motor · Ctrl+K Enfocar · Esc Compactar</span>
+    <span class="font-mono">Alt+T Tema · Ctrl+K Enfocar · Esc Compactar</span>
   </div>
 
-  <!-- VENTANA FLOTANTE PRINCIPAL GEMMA OS -->
+  <!-- VENTANA FLOTANTE PRINCIPAL ALIENBOT -->
   <main id="appWindow" class="theme-surface w-full h-screen flex flex-col overflow-hidden" style="background-color: var(--bg-base); border: 1px solid var(--border-hairline); box-shadow: var(--shadow-window);">
 
     <!-- 1. BARRA SUPERIOR (HUD HEADER) -->
-    <header class="theme-card px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5" style="background-color: var(--bg-card); border-bottom: 1px solid var(--border-hairline);">
+    <header id="appHeader" class="app-header theme-card" style="background-color: var(--bg-card); border-bottom: 1px solid var(--border-hairline);">
 
-      <!-- Izquierda: Logo minimalista + GEMMA OS + Píldora v1.1.2 -->
-      <div class="flex items-center gap-2.5">
-        <div class="theme-elevated w-7 h-7 rounded-lg flex items-center justify-center" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
-          <svg class="w-3.5 h-3.5" style="color: var(--accent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z" />
-          </svg>
+      <!-- Izquierda: Logo minimalista + AlienBot + Píldora v1.1.2 -->
+      <div class="app-brand">
+        <div class="app-brand-mark">
+          <img
+            src="assets/aienbot.png"
+            alt="AlienBot"
+            style="filter: drop-shadow(0 4px 8px rgba(56, 189, 248, 0.12));"
+          />
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-[13.5px] font-semibold tracking-tight" style="color: var(--text-primary);">GEMMA OS</h1>
-          <span class="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-medium px-2 py-0.5 rounded-md" style="background-color: var(--active-soft); color: var(--active-state); border: 1px solid var(--active-border);">
-            <span class="w-1.5 h-1.5 rounded-full status-pulse" style="background-color: var(--active-state);"></span>
-            <span id="versionPillText">v1.2.0</span>
-          </span>
+        <div class="app-brand-copy">
+          <div class="flex items-center gap-2 min-w-0">
+            <h1 class="app-brand-name">AlienBot</h1>
+            <span class="inline-flex items-center gap-1.5 font-mono text-[9.5px] font-medium px-1.5 py-0.5 rounded-md shrink-0" style="background-color: var(--active-soft); color: var(--active-state); border: 1px solid var(--active-border);">
+              <span class="w-1 h-1 rounded-full status-pulse" style="background-color: var(--active-state);"></span>
+              <span id="versionPillText">v1.2.0</span>
+            </span>
+          </div>
+          <span class="app-brand-context">Asistente personal · escritorio local</span>
         </div>
       </div>
 
       <!-- Centro: Pestañas segmentadas limpias -->
-      <nav id="tabsNav" class="theme-elevated flex items-center gap-1 p-1 rounded-xl overflow-x-auto max-w-full" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
+      <nav id="tabsNav" class="app-nav theme-elevated" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
         <button type="button" data-tab="asistente" class="tab-btn px-3 py-1 rounded-lg text-[12px] font-medium transition-all duration-150 whitespace-nowrap">
           Asistente
         </button>
-        <button type="button" data-tab="procesos" class="tab-btn px-3 py-1 rounded-lg text-[12px] font-medium transition-all duration-150 whitespace-nowrap flex items-center gap-1.5">
-          <span>Procesos</span>
-          <span id="processCountBadge" class="font-mono text-[10px] px-1.5 py-0.2 rounded" style="background-color: var(--accent-soft); color: var(--accent);">4</span>
-        </button>
-        <button type="button" data-tab="nuevo" class="tab-btn px-3 py-1 rounded-lg text-[12px] font-medium transition-all duration-150 whitespace-nowrap">
-          Nuevo Radicado
-        </button>
-        <button type="button" data-tab="terminos" class="tab-btn px-3 py-1 rounded-lg text-[12px] font-medium transition-all duration-150 whitespace-nowrap flex items-center gap-1.5">Términos <span id="terminosBadge" class="font-mono text-[10px] px-1.5 py-0.2 rounded" style="background-color: var(--danger-soft); color: var(--danger);">0</span></button>
-        <button type="button" data-tab="agenda" class="tab-btn px-3 py-1 rounded-lg text-[12px] font-medium transition-all duration-150 whitespace-nowrap">
-          Agenda
+        <button type="button" data-tab="historial" class="tab-btn px-3 py-1 rounded-lg text-[12px] font-medium transition-all duration-150 whitespace-nowrap">
+          Historial
         </button>
         <button type="button" data-tab="ajustes" class="tab-btn px-3 py-1 rounded-lg text-[12px] font-medium transition-all duration-150 whitespace-nowrap">
           Ajustes
@@ -350,9 +794,13 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       </nav>
 
       <!-- Derecha: Selector de Tema compacto (4 puntos + etiqueta) + Botón Compacto (Esc) -->
-      <div class="flex items-center gap-2">
+      <div class="app-actions">
+        <div class="aienbot-presence" title="AlienBot">
+          <img src="assets/aienbot.png" alt="AlienBot" />
+          <span>AlienBot</span>
+        </div>
         <!-- Píldora Selector de Tema en Vivo -->
-        <div class="theme-elevated inline-flex items-center gap-2 px-2.5 py-1 rounded-xl" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);" role="group" aria-label="Selector de paleta de color">
+        <div class="app-theme theme-elevated inline-flex items-center gap-2 px-2.5 py-1 rounded-xl" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);" role="group" aria-label="Selector de paleta de color">
           <div class="flex items-center gap-1.5">
             <button type="button" data-theme-btn="obsidian" title="Obsidian & Champagne (Carbón neutro + Champán)" class="theme-dot-btn w-4 h-4 rounded-full flex items-center justify-center transition-transform duration-150 hover:scale-110 focus:outline-none">
               <span class="w-2.5 h-2.5 rounded-full block" style="background-color: #E2C285; box-shadow: inset 0 0 0 1px rgba(17,17,19,0.5);"></span>
@@ -393,24 +841,32 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
 
     <!-- BARRA DE CONTROLES (funciones del asistente) -->
     <div id="ctlBar" class="theme-card px-4 py-2 flex flex-wrap items-center gap-1.5" style="background-color: var(--bg-card); border-bottom: 1px solid var(--border-hairline);">
-      <button type="button" id="btnHistorial" class="ctl-btn">Historial</button>
-      <button type="button" id="btnModeloAgy" class="ctl-btn">Modelo</button>
-      <button type="button" id="btnApi" class="ctl-btn">API Keys</button>
       <button type="button" id="btnLimpiar" class="ctl-btn danger">Limpiar</button>
     </div>
 
 
     <!-- MODO COMPACTO (BARRA FLOTANTE ESTILO SPOTLIGHT / RAYCAST) -->
+    <div id="compactCore" class="hidden" aria-label="Núcleo flotante de AlienBot">
+      <div id="compactJarvisCore" class="jarvis-core" data-state="idle">
+        <span class="jarvis-orbit-3d one"></span>
+        <span class="jarvis-orbit-3d two"></span>
+        <span class="jarvis-orbit-3d three"></span>
+        <svg class="jarvis-status-ring" viewBox="0 0 210 210" aria-hidden="true">
+          <defs>
+            <path id="compactCoreTextPath" d="M 105,105 m -96,0 a 96,96 0 1,1 192,0 a 96,96 0 1,1 -192,0"></path>
+          </defs>
+          <circle cx="105" cy="105" r="96"></circle>
+          <text><textPath href="#compactCoreTextPath" startOffset="4%" data-jarvis-text>ALIENBOT · SISTEMA EN LINEA ·</textPath></text>
+        </svg>
+        <div class="jarvis-core-shell">
+          <div class="jarvis-core-icon"><img src="assets/aienbot.png" alt="" /></div>
+        </div>
+      </div>
+    </div>
     <div id="compactCommandBar" class="hidden p-3.5 fade-in" style="background-color: var(--bg-card);">
       <form id="compactCommandForm" class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 px-3.5 py-2.5 rounded-xl" style="background-color: var(--bg-base); border: 1px solid var(--border-hairline);">
-        <!-- Selector rápido de motor en compacto -->
-        <button id="compactEngineCycleBtn" type="button" title="Cambiar motor activo" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11.5px] font-semibold shrink-0 transition-colors duration-150" style="background-color: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-hairline);">
-          <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
-          <span id="compactEngineLabel">Auto</span>
-        </button>
-
         <!-- Input comando rápido -->
-        <input id="compactCommandInput" type="text" autocomplete="off" placeholder="Escribe un comando rápido o radicado de 23 dígitos..." class="w-full bg-transparent text-[13px] focus:outline-none" style="color: var(--text-primary);" />
+        <input id="compactCommandInput" type="text" autocomplete="off" aria-label="Consulta, pregunta web o comando directo" class="w-full bg-transparent text-[13px] focus:outline-none" style="color: var(--text-primary);" />
 
         <!-- Los 4 puntos de tema también accesibles en modo compacto -->
         <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg shrink-0" style="background-color: var(--bg-card); border: 1px solid var(--border-hairline);" title="Cambiar tema (Alt+T)">
@@ -450,160 +906,110 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     <!-- CONTENEDOR PRINCIPAL DE VISTAS -->
     <section id="workspaceContainer" class="flex-1 min-h-0 overflow-y-auto">
 
-      <!-- VISTA 1: ASISTENTE CON CARRUSEL COMPACTO DE 7 MOTORES -->
-      <div id="view-asistente" class="tab-view p-5 flex flex-col justify-between min-h-full fade-in gap-3.5">
+      <!-- VISTA 1: ASISTENTE -->
+      <div id="view-asistente" class="assistant-workspace tab-view p-5 flex flex-col justify-between min-h-full fade-in gap-3.5">
 
-        <div id="kpiRow" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"><div class="theme-card rounded-xl px-3.5 py-3" style="border: 1px solid var(--border-hairline);"><p class="text-[11px]" style="color: var(--text-muted);">Consultas · 7 días</p><p id="kpiConsultas" class="text-[17px] font-semibold truncate" style="color: var(--text-primary);">…</p><p id="kpiConsultasDelta" class="text-[11px] truncate" style="color: var(--text-secondary);"></p></div><div class="theme-card rounded-xl px-3.5 py-3" style="border: 1px solid var(--border-hairline);"><p class="text-[11px]" style="color: var(--text-muted);">Procesos</p><p id="kpiProcesos" class="text-[17px] font-semibold truncate" style="color: var(--text-primary);">…</p><p id="kpiNovedades" class="text-[11px] truncate" style="color: var(--text-secondary);"></p></div><div class="theme-card rounded-xl px-3.5 py-3" style="border: 1px solid var(--border-hairline);"><p class="text-[11px]" style="color: var(--text-muted);">Portal Rama Judicial</p><p id="kpiPortal" class="text-[17px] font-semibold truncate" style="color: var(--text-primary);">…</p><p id="kpiRevision" class="text-[11px] truncate" style="color: var(--text-secondary);"></p></div><div class="theme-card rounded-xl px-3.5 py-3" style="border: 1px solid var(--border-hairline);"><p class="text-[11px]" style="color: var(--text-muted);">Motor activo</p><p id="kpiMotor" class="text-[17px] font-semibold truncate" style="color: var(--text-primary);">…</p><p id="kpiMotorSub" class="text-[11px] truncate" style="color: var(--text-secondary);"></p></div></div>
-        <div id="actividadBox" class="theme-card rounded-xl p-3 space-y-1.5" style="border: 1px solid var(--border-hairline);"></div>
-
-        <!-- BLOQUE SUPERIOR: CARRUSEL DE MOTORES (82px) + BARRA METADATOS -->
-        <div class="space-y-2">
-          <div class="carousel-shell relative h-[82px] px-3.5 flex flex-col items-center justify-center overflow-hidden select-none">
-            <!-- Micro-etiqueta superior izquierda -->
-            <span class="absolute top-2 left-3.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.08em] z-20" style="color: var(--text-muted);">
-              CARRUSEL DE MOTORES
-            </span>
-
-            <!-- Contador superior derecha -->
-            <span id="carouselCounter" class="absolute top-2 right-3.5 font-mono text-[10.5px] font-medium tracking-wider z-20" style="color: var(--text-secondary);">
-              01 / 07
-            </span>
-
-            <!-- Marca de agua trasera -->
-            <span id="carouselWatermark" aria-hidden="true" class="pointer-events-none absolute inset-0 flex items-center justify-center font-sans font-bold text-[34px] sm:text-[38px] tracking-[0.14em] uppercase z-0" style="color: var(--text-primary); opacity: var(--watermark-opacity);">
-              AUTO
-            </span>
-
-            <!-- Controles centrales horizontales (3 píldoras ajustadas) -->
-            <div class="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 mt-1.5">
-              <button id="prevEngineArrow" type="button" aria-label="Motor anterior" class="w-6 h-6 rounded-md flex items-center justify-center transition-colors duration-150" style="color: var(--text-muted);">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-
-              <!-- Píldora Izquierda (Anterior) -->
-              <button id="prevEnginePill" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11.5px] font-medium transition-all duration-150 whitespace-nowrap" style="background-color: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-hairline);">
-                <span id="prevEngineDot" class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: #64748B;"></span>
-                <span id="prevEngineLabel">DeepSeek</span>
-              </button>
-
-              <!-- Píldora Central (Activo) -->
-              <button id="activeEnginePill" type="button" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all duration-150 whitespace-nowrap" style="background-color: var(--bg-base); color: var(--text-primary); border: 1.5px solid var(--accent); box-shadow: 0 0 18px var(--accent-soft);">
-                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--accent);"></span>
-                <span id="activeEngineLabel">Auto</span>
-              </button>
-
-              <!-- Píldora Derecha (Siguiente) -->
-              <button id="nextEnginePill" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[11.5px] font-medium transition-all duration-150 whitespace-nowrap" style="background-color: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-hairline);">
-                <span id="nextEngineDot" class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: #5EEAD4;"></span>
-                <span id="nextEngineLabel">Codex</span>
-              </button>
-
-              <button id="nextEngineArrow" type="button" aria-label="Motor siguiente" class="w-6 h-6 rounded-md flex items-center justify-center transition-colors duration-150" style="color: var(--text-muted);">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-
-            <!-- Fila inferior de 7 guiones indicadores clicables -->
-            <div id="carouselDashes" class="relative z-10 flex items-center justify-center gap-1.5 mt-2.5" role="tablist" aria-label="Seleccionar motor de IA">
-              <!-- Renderizados por JS -->
-            </div>
+        <div id="kpiRow" class="assistant-status-rail grid grid-cols-2 lg:grid-cols-4 gap-2.5"><div class="theme-card rounded-xl px-3.5 py-3" style="border: 1px solid var(--border-hairline);"><p class="text-[11px]" style="color: var(--text-muted);">Hora del sistema</p><p id="kpiHora" class="text-[17px] font-semibold truncate font-mono" style="color: var(--text-primary);">--:--:--</p><p id="kpiFecha" class="text-[11px] truncate" style="color: var(--text-secondary);">--</p></div><div class="theme-card rounded-xl px-3.5 py-3" style="border: 1px solid var(--border-hairline);"><p class="text-[11px]" style="color: var(--text-muted);">RAM AlienBot</p><p id="kpiRamUsada" class="text-[17px] font-semibold truncate" style="color: var(--text-primary);">…</p><p id="kpiRamDisponible" class="text-[11px] truncate" style="color: var(--text-secondary);">Calculando disponible…</p></div><div class="theme-card rounded-xl px-3.5 py-3" style="border: 1px solid var(--border-hairline);"><p class="text-[11px]" style="color: var(--text-muted);">Predicción del tiempo</p><p id="kpiClima" class="text-[17px] font-semibold truncate" style="color: var(--text-primary);">Consultando…</p><p id="kpiClimaLugar" class="text-[11px] truncate" style="color: var(--text-secondary);">Ubicación del equipo</p></div><div class="theme-card rounded-xl px-3.5 py-3" style="border: 1px solid var(--border-hairline);"><p class="text-[11px]" style="color: var(--text-muted);">Estado de AlienBot</p><p id="kpiEscucha" class="text-[13px] font-semibold truncate" style="color: var(--text-primary);"><span aria-hidden="true">●</span> Mute</p><p id="kpiConexion" class="text-[11px] truncate" style="color: var(--text-secondary);"><span aria-hidden="true">●</span> Local</p></div></div>
+        <div id="jarvisCore" class="jarvis-core" data-state="idle" aria-label="Estado de AlienBot">
+                  <span class="jarvis-orbit-3d one"></span>
+                  <span class="jarvis-orbit-3d two"></span>
+                  <span class="jarvis-orbit-3d three"></span>
+          <svg class="jarvis-status-ring" viewBox="0 0 210 210" aria-hidden="true">
+            <defs>
+              <path id="mainCoreTextPath" d="M 105,105 m -96,0 a 96,96 0 1,1 192,0 a 96,96 0 1,1 -192,0"></path>
+            </defs>
+            <circle cx="105" cy="105" r="96"></circle>
+            <text><textPath href="#mainCoreTextPath" startOffset="4%" data-jarvis-text>ALIENBOT · SISTEMA EN LINEA ·</textPath></text>
+          </svg>
+          <div class="jarvis-core-shell">
+            <div class="jarvis-core-icon"><img src="assets/aienbot.png" alt="" /></div>
           </div>
-
-          <!-- Barra compacta de metadatos y /razonamiento -->
-          <div class="theme-card px-3 py-1.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-[11px]" style="background-color: var(--bg-card); border: 1px solid var(--border-hairline);">
-            <div class="flex items-center gap-2 min-w-0 truncate">
-              <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--accent);"></span>
-              <span id="engineProfileText" class="font-medium truncate" style="color: var(--text-secondary);">Enrutamiento inteligente según complejidad</span>
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-              <button id="reasoningCyclerBtn" type="button" title="Alternar nivel de razonamiento (low / medium / high)" class="theme-elevated inline-flex items-center gap-1.5 font-mono text-[10.5px] px-2 py-0.5 rounded-md transition-colors duration-150" style="background-color: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-hairline);">
-                <span style="color: var(--text-muted);">/razonamiento</span>
-                <span id="reasoningLevelText" class="font-semibold" style="color: var(--accent);">medium</span>
-              </button>
-
-              <span class="inline-flex items-center gap-1.5 font-mono text-[10.5px] px-2 py-0.5 rounded-md" style="background-color: var(--active-soft); color: var(--active-state); border: 1px solid var(--active-border);">
-                <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--active-state);"></span>
-                <span id="routeBadgeText">listo</span>
-              </span>
-            </div>
-          </div>
+          <div id="jarvisState" class="jarvis-state">Sistema en línea</div>
         </div>
-
         <!-- ÁREA INTERACTIVA DE CONVERSACIÓN -->
-        <div id="chatFeed" class="space-y-3 flex-1">
+        <div id="chatFeed" class="assistant-chat space-y-3 flex-1">
         </div>
 
-      </div>
-
-      <!-- VISTA 2: PROCESOS (Buscador + Filtros: Todos, Activos, Con novedad) -->
-      <div id="view-procesos" class="tab-view hidden p-5 space-y-4 fade-in">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="relative flex-1">
-            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--text-muted);" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-            </svg>
-            <input id="processSearchInput" type="text" placeholder="Buscar por radicado de 23 dígitos, juzgado, clase o actuación..." class="theme-input w-full text-[13px] pl-10 pr-4 py-2 rounded-xl transition-colors duration-150" />
-          </div>
-
-          <div id="statusFilterGroup" class="theme-elevated flex items-center gap-1 p-1 rounded-xl shrink-0" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
-            <button type="button" data-filter="Todos" class="filter-pill px-2.5 py-1 rounded-lg text-[11.5px] font-medium transition-all duration-150">Todos</button>
-            <button type="button" data-filter="Activos" class="filter-pill px-2.5 py-1 rounded-lg text-[11.5px] font-medium transition-all duration-150">Activos</button>
-            <button type="button" data-filter="Con novedad" class="filter-pill px-2.5 py-1 rounded-lg text-[11.5px] font-medium transition-all duration-150">Con novedad</button>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 text-[11.5px]" style="color: var(--text-muted);">
-          <span>Orden</span>
-          <select id="sortSel" class="theme-input text-[11.5px] px-2 py-1 rounded-lg">
-            <option value="reciente">Más reciente</option>
-            <option value="prioridad">Prioridad</option>
-            <option value="termino">Próximo término</option>
-          </select>
-        </div>
-
-        <!-- Aviso discreto de consultas no confirmadas -->
-        <div id="vigilanciaAvisoBanner" class="hidden rounded-xl px-3.5 py-2.5 text-[12px] font-medium" style="background-color: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-hairline);"></div>
-
-        <!-- Lista de expedientes -->
-        <div id="processList" class="space-y-2.5">
-          <!-- Renderizado por JS -->
-        </div>
-      </div>
-
-      <div id="view-terminos" class="tab-view hidden p-5 space-y-4 fade-in">
-        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
-          <section class="theme-card rounded-xl p-4 space-y-3" style="border:1px solid var(--border-hairline)">
-            <h2 class="text-[14px] font-semibold" style="color:var(--text-primary)">Nuevo término procesal</h2>
-            <p class="text-[11.5px]" style="color:var(--text-muted)">Paso 1 · Documento del juzgado (PDF, DOCX o TXT)</p>
-            <div id="terminosDrop" role="button" tabindex="0" class="rounded-lg px-3 py-3 text-center text-[11.5px] cursor-pointer" style="border:1px dashed var(--border-hairline);background:var(--bg-elevated);color:var(--text-muted)"><span id="terminosArchivo">Arrastra el documento aquí o haz clic para elegirlo (.pdf, .docx, .txt)</span></div>
-            <button id="terminosAnalizar" type="button" class="px-3 py-2 rounded-lg text-[12px]" style="background:var(--accent-soft);color:var(--accent)">Analizar con IA</button>
-            <p id="terminosAviso" class="hidden rounded-lg px-2 py-1.5 text-[11px]" style="background:var(--danger-soft);color:var(--danger)"></p>
-            <label class="block text-[11.5px]" style="color:var(--text-muted)">Paso 2 · Proceso / Radicado<select id="terminosProceso" class="block w-full mt-1 px-2 py-2 rounded-lg" style="background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border-hairline)"></select></label>
-            <p id="terminosRadicado" class="text-[11px]" style="color:var(--text-muted)">Radicado detectado: —</p>
-            <div class="flex gap-2"><button type="button" data-termestado="activo" class="ctl-btn on">Pendiente</button><button type="button" data-termestado="subsanado" class="ctl-btn">Ya subsanado</button></div>
-            <label class="block text-[11.5px]" style="color:var(--text-muted)">Concepto / orden del juzgado<textarea id="terminosConcepto" rows="3" class="block w-full mt-1 px-2 py-2 rounded-lg" style="background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border-hairline)"></textarea></label>
-            <div class="grid grid-cols-2 gap-2"><label class="text-[11.5px]" style="color:var(--text-muted)">Paso 5 · Notificación<input id="terminosFecha" type="date" class="block w-full mt-1 px-2 py-2 rounded-lg" style="background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border-hairline)"></label><label class="text-[11.5px]" style="color:var(--text-muted)">Paso 6 · Días hábiles<input id="terminosDias" type="number" min="1" class="block w-full mt-1 px-2 py-2 rounded-lg" style="background:var(--bg-elevated);color:var(--text-primary);border:1px solid var(--border-hairline)"></label></div><p id="terminosVencimiento" class="text-[11.5px]" style="color:var(--text-secondary)">Vencimiento: —</p><p id="terminosRestantes" class="text-[11.5px]" style="color:var(--text-secondary)"></p>
-            <div class="flex gap-2"><button id="terminosLimpiar" type="button" class="ctl-btn">Limpiar</button><button id="terminosGuardar" type="button" class="ctl-btn on">Guardar término</button></div>
-          </section>
-          <section class="theme-card rounded-xl p-4 space-y-3" style="border:1px solid var(--border-hairline)"><h2 class="text-[14px] font-semibold" style="color:var(--text-primary)">Control de términos</h2><div class="flex gap-2"><button data-termfilter="todos" class="ctl-btn on">Todos</button><button data-termfilter="activo" class="ctl-btn">Pendientes</button><button data-termfilter="subsanado" class="ctl-btn">Subsanados</button></div><div id="terminosLista" class="space-y-2"></div></section>
-        </div>
-      </div>
-      <div id="view-agenda" class="tab-view hidden p-5 space-y-4 fade-in">
-        <div class="flex items-center justify-between gap-3">
-          <h2 class="text-[14.5px] font-semibold" style="color: var(--text-primary);">Agenda de casos</h2>
-          <button type="button" id="icsBtn" class="text-[11.5px] font-medium px-2.5 py-1.5 rounded-lg" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">Exportar .ics</button>
-        </div>
-        <div id="agendaList" class="space-y-2"></div>
       </div>
 
       <div id="view-ajustes" class="tab-view hidden p-5 space-y-4 fade-in">
         <div><h2 class="text-[14.5px] font-semibold" style="color: var(--text-primary);">Ajustes de vidrio y sonido</h2><p class="text-[12px]" style="color: var(--text-muted);">Se aplican al instante y se guardan en este equipo.</p></div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);"><div class="flex justify-between text-[12px]"><span class="font-semibold" style="color: var(--text-primary);">Desenfoque</span><span id="valBlur" class="font-mono" style="color: var(--text-secondary);">24px</span></div><input id="sliderBlur" type="range" min="0" max="32" value="24" class="g-range" /></div><div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);"><div class="flex justify-between text-[12px]"><span class="font-semibold" style="color: var(--text-primary);">Opacidad del vidrio</span><span id="valOpacity" class="font-mono" style="color: var(--text-secondary);">56%</span></div><input id="sliderOpacity" type="range" min="25" max="88" value="56" class="g-range" /></div><div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);"><div class="flex justify-between text-[12px]"><span class="font-semibold" style="color: var(--text-primary);">Brillo ambiental</span><span id="valGlow" class="font-mono" style="color: var(--text-secondary);">28%</span></div><input id="sliderGlow" type="range" min="0" max="65" value="28" class="g-range" /></div><div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);"><div class="flex justify-between text-[12px]"><span class="font-semibold" style="color: var(--text-primary);">Volumen de sonidos</span><span id="valVol" class="font-mono" style="color: var(--text-secondary);">55%</span></div><input id="sliderVol" type="range" min="0" max="100" value="55" class="g-range" /></div></div>
+        <div class="theme-card rounded-xl p-4 space-y-3" style="border: 1px solid var(--border-hairline);">
+          <div>
+            <h3 class="text-[13px] font-semibold" style="color: var(--text-primary);">Motor de inteligencia artificial</h3>
+            <p class="text-[12px]" style="color: var(--text-muted);">Selecciona el motor que atenderá las consultas.</p>
+          </div>
+          <label class="block text-[11.5px]" style="color: var(--text-secondary)">Motor activo
+            <select id="aiEngineSelect" class="theme-input w-full mt-1 px-3 py-2 rounded-lg">
+              <option value="">Cargando motores...</option>
+            </select>
+          </label>
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <div>
+              <div class="text-[12px] font-semibold" style="color: var(--text-primary);">Ubicación de Ollama</div>
+              <p id="ollamaModeHelp" class="text-[11.5px]" style="color: var(--text-muted);">Modelos ejecutados en este equipo.</p>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer" title="Cambiar entre Ollama local y Ollama Cloud">
+              <span id="ollamaLocalLabel" class="text-[11.5px] font-medium" style="color: var(--text-primary);">Local</span>
+              <input id="ollamaModeSwitch" type="checkbox" class="sr-only" />
+              <span id="ollamaSwitchTrack" class="relative w-10 h-6 rounded-full transition-colors" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
+                <span id="ollamaSwitchThumb" class="absolute left-1 top-1 w-4 h-4 rounded-full transition-transform" style="background-color: var(--text-secondary);"></span>
+              </span>
+              <span id="ollamaCloudLabel" class="text-[11.5px] font-medium" style="color: var(--text-muted);">Nube</span>
+            </label>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);"><div class="flex justify-between text-[12px]"><span class="font-semibold" style="color: var(--text-primary);">Desenfoque</span><span id="valBlur" class="font-mono" style="color: var(--text-secondary);">24px</span></div><input id="sliderBlur" type="range" min="0" max="32" value="24" class="g-range" /></div><div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);"><div class="flex justify-between text-[12px]"><span class="font-semibold" style="color: var(--text-primary);">Opacidad del vidrio</span><span id="valOpacity" class="font-mono" style="color: var(--text-secondary);">56%</span></div><input id="sliderOpacity" type="range" min="25" max="88" value="56" class="g-range" /></div><div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);"><div class="flex justify-between text-[12px]"><span class="font-semibold" style="color: var(--text-primary);">Brillo ambiental</span><span id="valGlow" class="font-mono" style="color: var(--text-secondary);">28%</span></div><input id="sliderGlow" type="range" min="0" max="65" value="28" class="g-range" /></div><div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);"><div class="flex justify-between text-[12px]"><span class="font-semibold" style="color: var(--text-primary);">Volumen de sonidos</span><span id="valVol" class="font-mono" style="color: var(--text-secondary);">55%</span></div><input id="sliderVol" type="range" min="0" max="100" value="55" class="g-range" /></div><div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);"><label class="flex items-center justify-between text-[12px] cursor-pointer"><span class="font-semibold" style="color: var(--text-primary);">Interfaz transparente</span><input id="toggleTransparency" type="checkbox" /></label>        <p class="text-[11.5px]" style="color: var(--text-muted);">Permite que el fondo del escritorio se vea detrás de AlienBot.</p></div><div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);"><div class="flex justify-between text-[12px]"><span class="font-semibold" style="color: var(--text-primary);">Nivel de transparencia</span><span id="valTransparency" class="font-mono" style="color: var(--text-secondary);">50%</span></div><input id="sliderTransparency" type="range" min="0" max="80" value="50" class="g-range" /></div></div>
+        <div class="theme-card rounded-xl p-4 space-y-3" style="border: 1px solid var(--border-hairline);">
+          <div>
+            <h3 class="text-[13px] font-semibold" style="color: var(--text-primary);">Personalidad de voz</h3>
+            <p class="text-[12px]" style="color: var(--text-muted);">Configura la voz de respuesta del asistente. Vosk reconoce el habla localmente.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="text-[11.5px]" style="color: var(--text-secondary)">Perfil
+              <select id="voiceProfile" class="theme-input w-full mt-1 px-2.5 py-2 rounded-lg">
+                <option value="natural">Natural</option>
+                <option value="calida">Cálida</option>
+                <option value="robotica">Robótica natural</option>
+                <option value="alien">Alien industrial</option>
+              </select>
+            </label>
+            <label class="text-[11.5px]" style="color: var(--text-secondary)">Voz
+              <select id="voiceName" class="theme-input w-full mt-1 px-2.5 py-2 rounded-lg">
+                <option value="es-CO-SalomeNeural">Salomé · Colombia</option>
+                <option value="es-MX-DaliaNeural">Dalia · México</option>
+                <option value="es-ES-ElviraNeural">Elvira · España</option>
+              </select>
+            </label>
+            <label class="text-[11.5px]" style="color: var(--text-secondary)">Tono <span id="valVoicePitch" class="font-mono float-right">0 Hz</span>
+              <input id="sliderVoicePitch" type="range" min="-20" max="20" value="0" class="g-range mt-2" />
+            </label>
+            <label class="text-[11.5px]" style="color: var(--text-secondary)">Velocidad <span id="valVoiceRate" class="font-mono float-right">0%</span>
+              <input id="sliderVoiceRate" type="range" min="-30" max="30" value="0" class="g-range mt-2" />
+            </label>
+          </div>
+          <label class="text-[11.5px] block" style="color: var(--text-secondary)">Volumen de voz <span id="valVoiceVolume" class="font-mono float-right">100%</span>
+            <input id="sliderVoiceVolume" type="range" min="0" max="100" value="100" class="g-range mt-2" />
+          </label>
+        </div>
+        <div class="theme-card rounded-xl p-4 space-y-3" style="border: 1px solid var(--border-hairline);">
+          <div>
+            <h3 class="text-[13px] font-semibold" style="color: var(--text-primary);">Noticias y clima</h3>
+            <p class="text-[12px]" style="color: var(--text-muted);">Configura el sitio o fuente que alimentará las noticias y el estado del tiempo.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="text-[11.5px]" style="color: var(--text-secondary)">Fuente de noticias
+              <input id="newsSourceUrl" type="url" class="theme-input w-full mt-1 px-3 py-2 rounded-lg" placeholder="https://news.google.com/rss" />
+            </label>
+            <label class="text-[11.5px]" style="color: var(--text-secondary)">Fuente del clima
+              <input id="weatherSourceUrl" type="url" class="theme-input w-full mt-1 px-3 py-2 rounded-lg" placeholder="https://api.open-meteo.com" />
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="saveSourcesBtn" class="ctl-btn on">Guardar fuentes</button>
+            <span id="sourcesStatus" class="text-[11.5px]" style="color: var(--text-muted);"></span>
+          </div>
+        </div>
         <div class="flex flex-wrap gap-2"><button type="button" id="sndToggle" class="ctl-btn on">Sonidos táctiles: sí</button><button type="button" id="glassReset" class="ctl-btn">Restablecer</button></div>
         <div class="theme-card rounded-xl p-4 space-y-2.5" style="border: 1px solid var(--border-hairline);">
           <div>
@@ -622,90 +1028,18 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
         <div id="casoBox" class="space-y-3"></div>
       </div>
 
-      <!-- VISTA 3: NUEVO RADICADO (Validación estricta de 23 dígitos + desglose en vivo) -->
-      <div id="view-nuevo" class="tab-view hidden p-5 fade-in">
-        <form id="newRadicadoForm" class="space-y-4 max-w-2xl">
-          <div class="space-y-1">
-            <h2 class="text-[14.5px] font-semibold" style="color: var(--text-primary);">Registrar expediente en vigilancia local</h2>
-            <p class="text-[12.5px]" style="color: var(--text-secondary);">Ingresa los 23 dígitos del Código Único Nacional de Radicación para validar y desglosar cada segmento.</p>
+      <!-- VISTA 3: HISTORIAL DE CONVERSACIONES -->
+      <div id="view-historial" class="tab-view hidden p-5 space-y-4 fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-[15px] font-semibold" style="color: var(--text-primary);">Historial de conversaciones</h2>
+            <p class="text-[12px]" style="color: var(--text-secondary);">Sesiones anteriores guardadas por AlienBot.</p>
           </div>
-
-          <!-- Input Radicado 23 dígitos o formato corto AAAA-CCCCC -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <label for="radicadoInput" class="text-[12px] font-medium" style="color: var(--text-primary);">Número de Radicado (23 dígitos C.U.N.R. o corto AAAA-CCCCC)</label>
-              <span id="digitCounter" class="font-mono text-[11px] px-2 py-0.5 rounded transition-colors duration-150" style="background-color: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border-hairline);">0 / 23 dígitos</span>
-            </div>
-            <input id="radicadoInput" type="text" maxlength="32" placeholder="13001311000420260025000 o 2026-00250" class="theme-input w-full font-mono text-[13.5px] tracking-wider px-3.5 py-2.5 rounded-xl transition-colors duration-150" />
-          </div>
-
-          <!-- Desglose estructural en vivo de los 7 segmentos -->
-          <div class="theme-card p-3 rounded-xl space-y-2" style="background-color: var(--bg-card); border: 1px solid var(--border-hairline);">
-            <span class="font-mono text-[10px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Desglose C.U.N.R. en vivo (7 segmentos)</span>
-            <div class="grid grid-cols-2 sm:grid-cols-7 gap-1.5 text-center">
-              <div class="theme-elevated p-1.5 rounded-lg" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
-                <span id="seg-ciudad" class="font-mono text-[11.5px] font-semibold block" style="color: var(--text-primary);">-----</span>
-                <span class="text-[9.5px]" style="color: var(--text-muted);">Ciudad/Depto (5)</span>
-              </div>
-              <div class="theme-elevated p-1.5 rounded-lg" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
-                <span id="seg-esp" class="font-mono text-[11.5px] font-semibold block" style="color: var(--text-primary);">--</span>
-                <span class="text-[9.5px]" style="color: var(--text-muted);">Especialidad (2)</span>
-              </div>
-              <div class="theme-elevated p-1.5 rounded-lg" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
-                <span id="seg-desp" class="font-mono text-[11.5px] font-semibold block" style="color: var(--text-primary);">--</span>
-                <span class="text-[9.5px]" style="color: var(--text-muted);">Despacho (2)</span>
-              </div>
-              <div class="theme-elevated p-1.5 rounded-lg" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
-                <span id="seg-juz" class="font-mono text-[11.5px] font-semibold block" style="color: var(--text-primary);">---</span>
-                <span class="text-[9.5px]" style="color: var(--text-muted);">Juzgado (3)</span>
-              </div>
-              <div class="theme-elevated p-1.5 rounded-lg" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
-                <span id="seg-anio" class="font-mono text-[11.5px] font-semibold block" style="color: var(--text-primary);">----</span>
-                <span class="text-[9.5px]" style="color: var(--text-muted);">Año (4)</span>
-              </div>
-              <div class="theme-elevated p-1.5 rounded-lg" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
-                <span id="seg-cons" class="font-mono text-[11.5px] font-semibold block" style="color: var(--text-primary);">-----</span>
-                <span class="text-[9.5px]" style="color: var(--text-muted);">Consecutivo (5)</span>
-              </div>
-              <div class="theme-elevated p-1.5 rounded-lg col-span-2 sm:col-span-1" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
-                <span id="seg-rec" class="font-mono text-[11.5px] font-semibold block" style="color: var(--text-primary);">--</span>
-                <span class="text-[9.5px]" style="color: var(--text-muted);">Recurso (2)</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Campos de Despacho, Clase de proceso y Partes -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="sm:col-span-2 space-y-1.5">
-              <label for="despachoInput" class="text-[12px] font-medium" style="color: var(--text-primary);">Juzgado / Despacho</label>
-              <input id="despachoInput" type="text" placeholder="Ej. Juzgado 004 de Familia de Cartagena" class="theme-input w-full text-[13px] px-3.5 py-2 rounded-xl transition-colors duration-150" />
-            </div>
-
-            <div class="space-y-1.5">
-              <label for="claseSelect" class="text-[12px] font-medium" style="color: var(--text-primary);">Clase de Proceso</label>
-              <select id="claseSelect" class="theme-input w-full text-[13px] px-3 py-2 rounded-xl transition-colors duration-150">
-                <option value="Familia">Familia</option>
-                <option value="Civil">Civil</option>
-                <option value="Tutela">Tutela</option>
-                <option value="Laboral">Laboral</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <label for="partesInput" class="text-[12px] font-medium" style="color: var(--text-primary);">Partes / Etiqueta del Expediente</label>
-            <input id="partesInput" type="text" placeholder="Ej. Alimento de Menores · Castilla vs. Mendoza" class="theme-input w-full text-[13px] px-3.5 py-2 rounded-xl transition-colors duration-150" />
-          </div>
-
-          <div class="pt-1 flex items-center justify-end gap-2.5">
-            <button type="button" id="clearFormBtn" class="text-[12px] font-medium px-3.5 py-2 rounded-lg transition-colors duration-150" style="color: var(--text-secondary);">
-              Limpiar
-            </button>
-            <button id="saveRadicadoBtn" type="submit" disabled class="text-[12px] font-medium px-4 py-2 rounded-lg cursor-not-allowed transition-all duration-150" style="background-color: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border-hairline);">
-              Agregar a Procesos
-            </button>
-          </div>
-        </form>
+          <button id="clearHistoryBtn" type="button" class="text-[12px] font-medium px-3.5 py-2 rounded-lg transition-colors" style="background-color: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger);">
+            Limpiar y eliminar historial
+          </button>
+        </div>
+        <div id="historyList" class="space-y-2"></div>
       </div>
 
       <!-- VISTA 4: ACTUALIZACIÓN -->
@@ -717,7 +1051,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
                 <span id="updateBadgeDot" class="w-2 h-2 rounded-full" style="background-color: var(--accent);"></span>
                 <span id="updateBadgeText" class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color: var(--accent);">Instalada</span>
               </div>
-              <h2 id="updateHeading" class="text-[15.5px] font-semibold" style="color: var(--text-primary);">GEMMA OS</h2>
+              <h2 id="updateHeading" class="text-[15.5px] font-semibold" style="color: var(--text-primary);">AlienBot</h2>
             </div>
             <span class="font-mono text-[11px] font-medium px-2.5 py-1 rounded-md" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">
               emanuelcastilla23-ux/GEMMA-OS
@@ -773,7 +1107,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
 
         <div class="pt-3 flex items-center justify-between text-[11px]" style="color: var(--text-muted);">
           <span>Sincronización automática vía GitHub Releases</span>
-          <span id="runtimeInfoLabel" class="font-mono">PySide6 · GEMMA OS</span>
+          <span id="runtimeInfoLabel" class="font-mono">PySide6 · AlienBot</span>
         </div>
       </div>
 
@@ -784,7 +1118,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       <div id="attachRow" class="hidden flex-wrap gap-1.5 mb-2"></div>
       <form id="commandForm" class="theme-elevated flex items-center gap-2 px-3 py-2 rounded-xl transition-colors duration-150" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">
         <span class="font-mono text-[13px] font-semibold select-none" style="color: var(--accent);">›</span>
-        <input id="commandInput" type="text" autocomplete="off" placeholder="Escribe una consulta jurídica, comando o radicado de 23 dígitos..." class="w-full bg-transparent text-[13px] focus:outline-none" style="color: var(--text-primary);" />
+        <input id="commandInput" type="text" autocomplete="off" aria-label="Consulta, pregunta web o comando directo" class="w-full bg-transparent text-[13px] focus:outline-none" style="color: var(--text-primary);" />
 
         <!-- Onda de voz animada para faster-whisper -->
         <div id="voiceWaveIndicator" class="hidden items-center gap-1 px-2" style="color: var(--active-state);">
@@ -879,14 +1213,15 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     const themeOrder = ['obsidian', 'nordic', 'forest', 'alabaster', 'espresso', 'plum', 'sandstone'];
     let currentTheme = 'nordic';
 
-    // 7 motores oficiales de GEMMA OS
+    // Motores oficiales de AlienBot
     const motores = [
       { name: 'Auto', watermark: 'AUTO', dotColor: '#8B8DF8', description: 'Enrutamiento inteligente según complejidad' },
+      { name: 'Ollama', watermark: 'OLLAMA', dotColor: '#94A3B8', description: 'Modelos abiertos locales o en la nube Ollama' },
       { name: 'Codex', watermark: 'CODEX', dotColor: '#5EEAD4', description: 'Ejecución directa CLI con lectura por stdin' },
       { name: 'GitHub Copilot', watermark: 'COPILOT', dotColor: '#60A5FA', description: 'SDK oficial in-process en Python 3.12.16' },
       { name: 'Antigravity', watermark: 'ANTIGRAVITY', dotColor: '#FBBF24', description: 'Orquestación de interfaz y diseño HUD' },
       { name: 'OpenCode', watermark: 'OPENCODE', dotColor: '#38BDF8', description: 'Respaldo autónomo de código y terminal' },
-      { name: 'Gemini', watermark: 'GEMINI', dotColor: '#A78BFA', description: 'Síntesis jurídica y análisis documental' },
+      { name: 'Gemini', watermark: 'GEMINI', dotColor: '#A78BFA', description: 'Síntesis general y análisis documental' },
       { name: 'DeepSeek', watermark: 'DEEPSEEK', dotColor: '#94A3B8', description: 'Razonamiento profundo de baja latencia' }
     ];
 
@@ -902,7 +1237,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     let isUpdating = false;
     let isUpdated = false;
 
-    // Lista inicial de radicados jurídicos
+    // Estado reservado para futuras integraciones personales
     let procesos = [];
 
     function formatRadicado(raw) {
@@ -917,10 +1252,13 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     const themeDotBtns = document.querySelectorAll('.theme-dot-btn');
 
     const toggleCompactBtn = document.getElementById('toggleCompactBtn');
+    const appHeader = document.getElementById('appHeader');
     const tabsNav = document.getElementById('tabsNav');
     const workspaceContainer = document.getElementById('workspaceContainer');
     const mainFooter = document.getElementById('mainFooter');
     const compactCommandBar = document.getElementById('compactCommandBar');
+    const compactCore = document.getElementById('compactCore');
+    const compactJarvisCore = document.getElementById('compactJarvisCore');
     const compactCommandForm = document.getElementById('compactCommandForm');
     const compactCommandInput = document.getElementById('compactCommandInput');
     const compactEngineCycleBtn = document.getElementById('compactEngineCycleBtn');
@@ -957,14 +1295,6 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     const processSearchInput = document.getElementById('processSearchInput');
     const processCountBadge = document.getElementById('processCountBadge');
 
-    const newRadicadoForm = document.getElementById('newRadicadoForm');
-    const radicadoInput = document.getElementById('radicadoInput');
-    const despachoInput = document.getElementById('despachoInput');
-    const claseSelect = document.getElementById('claseSelect');
-    const partesInput = document.getElementById('partesInput');
-    const digitCounter = document.getElementById('digitCounter');
-    const saveRadicadoBtn = document.getElementById('saveRadicadoBtn');
-    const clearFormBtn = document.getElementById('clearFormBtn');
 
     // Aplicación de tema en vivo + persistencia en localStorage
     function applyTheme(themeKey, notify = false) {
@@ -1052,6 +1382,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     }
 
     window.switchTab = function(tabName) {
+      if (tabName === 'procesos') tabName = 'asistente';
       currentTab = tabName;
       if (isCompact) setCompactMode(false);
       updateTabStyles();
@@ -1067,11 +1398,13 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     // Modo Compacto (Spotlight / Raycast)
     window.setCompactMode = function(compact) {
       isCompact = compact;
+      if (appHeader) appHeader.classList.toggle('hidden', isCompact);
       tabsNav.classList.toggle('hidden', isCompact);
       toggleCompactBtn.classList.toggle('hidden', isCompact);
       workspaceContainer.classList.toggle('hidden', isCompact);
       mainFooter.classList.toggle('hidden', isCompact);
       compactCommandBar.classList.toggle('hidden', !isCompact);
+      if (compactCore) compactCore.classList.toggle('hidden', !isCompact);
 
       if (isCompact) {
         compactCommandInput.focus();
@@ -1091,64 +1424,21 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       sendUserCommand(val);
     });
 
-    // Renderizar Carrusel de 7 Motores
+    // El motor ya no se cambia desde el chat; solo se sincroniza con Ajustes.
     function renderCarousel() {
-      const total = motores.length;
-      const prevIdx = (activeEngineIndex - 1 + total) % total;
-      const nextIdx = (activeEngineIndex + 1) % total;
-
-      const prevMotor = motores[prevIdx];
-      const activeMotor = motores[activeEngineIndex];
-      const nextMotor = motores[nextIdx];
-
-      carouselCounter.textContent = `${String(activeEngineIndex + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
-      carouselWatermark.textContent = activeMotor.watermark;
-
-      prevEngineDot.style.backgroundColor = prevMotor.dotColor;
-      prevEngineLabel.textContent = prevMotor.name;
-
-      activeEngineLabel.textContent = activeMotor.name;
-      compactEngineLabel.textContent = activeMotor.name;
-
-      nextEngineDot.style.backgroundColor = nextMotor.dotColor;
-      nextEngineLabel.textContent = nextMotor.name;
-
-      engineProfileText.textContent = activeMotor.description;
-
-      carouselDashes.innerHTML = motores.map((m, idx) => {
-        const isActive = idx === activeEngineIndex;
-        return `
-          <button
-            type="button"
-            role="tab"
-            aria-selected="${isActive}"
-            title="${m.name}"
-            onclick="selectEngine(${idx})"
-            class="h-[2.5px] rounded-full transition-all duration-150"
-            style="width: ${isActive ? '18px' : '14px'}; background-color: ${isActive ? 'var(--accent)' : 'var(--border-hairline)'};"
-          ></button>
-        `;
-      }).join('');
+      var select = document.getElementById('aiEngineSelect');
+      var activeMotor = motores[activeEngineIndex];
+      if (select && activeMotor) select.value = activeMotor.mode;
     }
 
     window.selectEngine = function(index) {
       const total = motores.length;
+      if (!total) return;
       activeEngineIndex = ((index % total) + total) % total;
       renderCarousel();
+      var motor = motores[activeEngineIndex];
+      if (motor) send({ a: 'motor', mode: motor.mode });
     };
-
-    prevEngineArrow.addEventListener('click', () => selectEngine(activeEngineIndex - 1));
-    prevEnginePill.addEventListener('click', () => selectEngine(activeEngineIndex - 1));
-    nextEngineArrow.addEventListener('click', () => selectEngine(activeEngineIndex + 1));
-    nextEnginePill.addEventListener('click', () => selectEngine(activeEngineIndex + 1));
-    compactEngineCycleBtn.addEventListener('click', () => selectEngine(activeEngineIndex + 1));
-
-    // Cycler /razonamiento
-    reasoningCyclerBtn.addEventListener('click', () => {
-      if (window.__realReasoning) return;
-      reasoningIndex = (reasoningIndex + 1) % reasoningLevels.length;
-      reasoningLevelText.textContent = reasoningLevels[reasoningIndex];
-    });
 
     // Estilos dinámicos de filtros de Procesos
     function updateFilterPillStyles() {
@@ -1360,90 +1650,6 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       return '';
     }
 
-    function validateRadicadoForm() {
-      const raw = radicadoInput.value.trim();
-      const digits = raw.replace(/\D/g, '');
-      const norm = normalizarRadicado(raw);
-      const len = digits.length;
-
-      if (norm.length === 23) {
-        radicadoInput.value = digits;
-        updateRadicadoSegments(digits);
-        digitCounter.textContent = '23 / 23 dígitos (C.U.N.R.)';
-        digitCounter.style.backgroundColor = 'var(--active-soft)';
-        digitCounter.style.color = 'var(--active-state)';
-        digitCounter.style.borderColor = 'var(--active-border)';
-        radicadoInput.style.borderColor = 'var(--active-state)';
-      } else if (norm) {
-        updateRadicadoSegments('-------------' + norm.replace('-', '') + '--');
-        digitCounter.textContent = `Formato corto (${norm})`;
-        digitCounter.style.backgroundColor = 'var(--active-soft)';
-        digitCounter.style.color = 'var(--active-state)';
-        digitCounter.style.borderColor = 'var(--active-border)';
-        radicadoInput.style.borderColor = 'var(--active-state)';
-      } else {
-        updateRadicadoSegments(digits.slice(0, 23));
-        digitCounter.textContent = `${len} / 23 dígitos`;
-        digitCounter.style.backgroundColor = 'var(--bg-elevated)';
-        digitCounter.style.color = 'var(--text-muted)';
-        digitCounter.style.borderColor = 'var(--border-hairline)';
-        radicadoInput.style.borderColor = 'var(--border-hairline)';
-      }
-
-      const radOk = !!norm;
-      const isValid = radOk && despachoInput.value.trim().length > 2;
-      saveRadicadoBtn.disabled = !isValid;
-      if (isValid) {
-        saveRadicadoBtn.style.backgroundColor = 'var(--accent)';
-        saveRadicadoBtn.style.color = 'var(--accent-contrast)';
-        saveRadicadoBtn.style.borderColor = 'var(--accent)';
-        saveRadicadoBtn.classList.remove('cursor-not-allowed');
-        saveRadicadoBtn.classList.add('cursor-pointer');
-      } else {
-        saveRadicadoBtn.style.backgroundColor = 'var(--bg-elevated)';
-        saveRadicadoBtn.style.color = 'var(--text-muted)';
-        saveRadicadoBtn.style.borderColor = 'var(--border-hairline)';
-        saveRadicadoBtn.classList.add('cursor-not-allowed');
-        saveRadicadoBtn.classList.remove('cursor-pointer');
-      }
-    }
-
-    radicadoInput.addEventListener('input', validateRadicadoForm);
-    despachoInput.addEventListener('input', validateRadicadoForm);
-
-    clearFormBtn.addEventListener('click', () => {
-      newRadicadoForm.reset();
-      validateRadicadoForm();
-    });
-
-    newRadicadoForm.addEventListener('submit', e => {
-      e.preventDefault();
-      if (window.__realForm) return;
-      const rad = radicadoInput.value.trim();
-      const desp = despachoInput.value.trim();
-      const clase = claseSelect.value;
-      const partes = partesInput.value.trim() || 'Expediente en vigilancia local';
-      const radNorm = normalizarRadicado(rad);
-      if (!radNorm || !desp) return;
-
-      procesos.unshift({
-        radicado: radNorm,
-        despacho: desp,
-        clase: clase,
-        partes: partes,
-        actuacion: 'Registrado en vigilancia automática local',
-        fecha: '07 Dic 2026',
-        conNovedad: true
-      });
-
-      newRadicadoForm.reset();
-      validateRadicadoForm();
-      selectedFilter = 'Todos';
-      updateFilterPillStyles();
-      renderProcesos();
-      switchTab('procesos');
-      showToast('Radicado agregado a Procesos', 'active');
-    });
 
     // Chat interactivo
     function appendMessage(role, htmlText, meta = '', isLocal = false) {
@@ -1463,7 +1669,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
         `;
       } else {
         const badgeColor = isLocal ? 'var(--active-state)' : 'var(--accent)';
-        const author = isLocal ? 'GEMMA OS' : motores[activeEngineIndex].name;
+        const author = isLocal ? 'AlienBot' : motores[activeEngineIndex].name;
         wrapper.className = 'fade-in theme-card rounded-xl px-4 py-3 space-y-1.5';
         wrapper.style.backgroundColor = 'var(--bg-card)';
         wrapper.style.border = '1px solid var(--border-hairline)';
@@ -1499,7 +1705,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
 
       setTimeout(() => {
         const lower = text.toLowerCase();
-        const isLocalRoute = motor.name === 'Auto' || lower.includes('tyba') || lower.includes('rama judicial') || lower.includes('2026-00250');
+        const isLocalRoute = motor.name === 'Auto';
 
         if (isLocalRoute) {
           appendMessage(
@@ -1548,7 +1754,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     const versionPillText = document.getElementById('versionPillText');
     const updateUnreadDot = document.getElementById('updateUnreadDot');
 
-    // Atajos de teclado globales (Alt+T tema, Ctrl+K enfocar, Esc compacto, ←/→ motor)
+    // Atajos de teclado globales (Alt+T tema, Ctrl+K enfocar, Esc compacto)
     document.addEventListener('keydown', e => {
       const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
 
@@ -1581,14 +1787,6 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
         } else {
           setCompactMode(!isCompact);
         }
-      } else if (!isTyping && currentTab === 'asistente' && !isCompact) {
-        if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          selectEngine(activeEngineIndex - 1);
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          selectEngine(activeEngineIndex + 1);
-        }
       }
     });
 
@@ -1614,8 +1812,9 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
   var estadoActivo = true;
   var fuenteActual = 'ambos';
   var escuchandoActual = false;
+  var modoConexionActual = 'local';
   var FUENTE_NOMBRES = { sistema: 'Sistema', mic: 'Micrófono', ambos: 'Ambos', conversar: 'Conversar' };
-  var QUICK = ['Consultar Rama Judicial', 'Revisar procesos', 'Exportar estados'];
+  var QUICK = ['Abrir el Explorador', 'Analizar documentos adjuntos', 'Buscar en internet'];
   var adjCount = 0;
 
   var micPopover = document.getElementById('micPopover');
@@ -1686,7 +1885,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     w.className = 'fade-in rounded-xl px-4 py-3 space-y-1.5';
     w.style.backgroundColor = user ? 'var(--bg-elevated)' : 'var(--bg-card)';
     w.style.border = '1px solid var(--border-hairline)';
-    var autor = user ? 'Tú' : (fuente || 'GEMMA OS');
+    var autor = user ? 'Tú' : (fuente || 'AlienBot');
     var colorAutor = user ? 'var(--text-primary)' : (/rama|reglas|t[eé]rminos/i.test(autor) ? 'var(--active-state)' : 'var(--accent)');
     w.innerHTML =
       '<div class="flex items-center justify-between text-[11px]" style="color: var(--text-muted);">' +
@@ -1696,6 +1895,104 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     chatFeed.appendChild(w);
     bajar();
   }
+
+  var jarvisAudioContext = null;
+  var jarvisAudioAnalyser = null;
+  var jarvisMicrophone = null;
+  var jarvisAudioStream = null;
+  var jarvisAudioData = null;
+  var jarvisAudioFrame = null;
+  var jarvisRespondTimer = null;
+
+  function fijarEstadoNucleo(estado, texto) {
+    var core = document.getElementById('jarvisCore');
+    var label = document.getElementById('jarvisState');
+    var compact = document.getElementById('compactJarvisCore');
+    var estadoFinal = estado || 'idle';
+    var textoFinal = texto || ({
+      idle: 'Sistema en línea',
+      listening: 'Escuchando',
+      processing: 'Procesando',
+      responding: 'Respondiendo'
+    }[estadoFinal]);
+    if (core) core.dataset.state = estadoFinal;
+    if (compact) compact.dataset.state = estadoFinal;
+    if (label) label.textContent = textoFinal;
+    var textoAnillo = 'ALIENBOT · ' + String(textoFinal).toUpperCase() + ' ·';
+    document.querySelectorAll('[data-jarvis-text]').forEach(function (elemento) {
+      elemento.textContent = textoAnillo;
+    });
+  }
+
+  function actualizarNivelAudio() {
+    if (!jarvisAudioAnalyser || !jarvisAudioData) return;
+    jarvisAudioAnalyser.getByteFrequencyData(jarvisAudioData);
+    var suma = 0;
+    for (var i = 0; i < jarvisAudioData.length; i++) suma += jarvisAudioData[i];
+    var promedio = suma / Math.max(1, jarvisAudioData.length) / 255;
+    var nivel = Math.max(0, Math.min(1, promedio * 2.8));
+    var core = document.getElementById('jarvisCore');
+    var compact = document.getElementById('compactJarvisCore');
+    if (core) core.style.setProperty('--audio-level', nivel.toFixed(3));
+    if (compact) compact.style.setProperty('--audio-level', nivel.toFixed(3));
+    jarvisAudioFrame = requestAnimationFrame(actualizarNivelAudio);
+  }
+
+  document.querySelectorAll('.jarvis-core').forEach(function (core) {
+    core.addEventListener('pointermove', function (event) {
+      var rect = core.getBoundingClientRect();
+      var x = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 18;
+      var y = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * -18;
+      core.style.setProperty('--tilt-x', x.toFixed(2));
+      core.style.setProperty('--tilt-y', y.toFixed(2));
+    });
+    core.addEventListener('pointerleave', function () {
+      core.style.setProperty('--tilt-x', '0');
+      core.style.setProperty('--tilt-y', '0');
+    });
+  });
+
+  async function iniciarAnalizadorMic() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    if (jarvisAudioContext) {
+      actualizarNivelAudio();
+      return;
+    }
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      jarvisAudioStream = stream;
+      jarvisAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+      jarvisAudioAnalyser = jarvisAudioContext.createAnalyser();
+      jarvisAudioAnalyser.fftSize = 128;
+      jarvisAudioAnalyser.smoothingTimeConstant = 0.72;
+      jarvisAudioData = new Uint8Array(jarvisAudioAnalyser.frequencyBinCount);
+      jarvisMicrophone = jarvisAudioContext.createMediaStreamSource(stream);
+      jarvisMicrophone.connect(jarvisAudioAnalyser);
+      actualizarNivelAudio();
+    } catch (error) {
+      var core = document.getElementById('jarvisCore');
+      if (core) core.style.setProperty('--audio-level', '0.08');
+    }
+  }
+
+  function detenerAnalizadorMic() {
+    if (jarvisAudioFrame) cancelAnimationFrame(jarvisAudioFrame);
+    jarvisAudioFrame = null;
+    if (jarvisAudioStream) {
+      jarvisAudioStream.getTracks().forEach(function (track) { track.stop(); });
+    }
+    jarvisAudioStream = null;
+    if (jarvisAudioContext) {
+      try { jarvisAudioContext.close(); } catch (error) {}
+    }
+    jarvisAudioContext = null;
+    jarvisAudioAnalyser = null;
+    jarvisMicrophone = null;
+    jarvisAudioData = null;
+    var core = document.getElementById('jarvisCore');
+    if (core) core.style.setProperty('--audio-level', '0');
+  }
+
   function addSep(texto) {
     var d = document.createElement('div');
     d.className = 'text-center text-[11px] py-1';
@@ -1707,12 +2004,19 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
   function proceso(on, label) {
     var prev = document.getElementById('procRow');
     if (prev) prev.remove();
-    if (!on) return;
+    if (!on) {
+      if (jarvisRespondTimer) clearTimeout(jarvisRespondTimer);
+      jarvisRespondTimer = setTimeout(function () {
+        fijarEstadoNucleo(escuchandoActual ? 'listening' : 'idle');
+      }, 900);
+      return;
+    }
+    fijarEstadoNucleo('processing', 'Procesando · ' + (label || 'AlienBot'));
     var r = document.createElement('div');
     r.id = 'procRow';
     r.className = 'fade-in flex items-center gap-2 px-4 py-2 rounded-xl text-[12px]';
     r.style.cssText = 'border: 1px dashed var(--border-hairline); color: var(--text-muted);';
-    r.innerHTML = '<span class="w-1.5 h-1.5 rounded-full status-pulse" style="background-color: var(--accent);"></span><span>Procesando con ' + esc(label || 'GEMMA OS') + '…</span>';
+    r.innerHTML = '<span class="w-1.5 h-1.5 rounded-full status-pulse" style="background-color: var(--accent);"></span><span>Procesando con ' + esc(label || 'AlienBot') + '…</span>';
     chatFeed.appendChild(r);
     bajar();
   }
@@ -1754,10 +2058,24 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       });
       var i = motores.findIndex(function (m) { return m.mode === d.current; });
       activeEngineIndex = i < 0 ? 0 : i;
+      var engineSelect = document.getElementById('aiEngineSelect');
+      if (engineSelect) {
+        engineSelect.innerHTML = motores.map(function (motor) {
+          return '<option value="' + esc(motor.mode) + '">' + esc(motor.name) + '</option>';
+        }).join('');
+        engineSelect.value = d.current;
+      }
       renderCarousel();
       if (d.nivel) reasoningLevelText.textContent = d.nivel;
       if (d.theme) applyTheme(d.theme, false);
       if (d.version) versionPillText.textContent = 'v' + String(d.version).replace(/^v/i, '') + '';
+      if (d.fuentes) {
+        var newsInput = document.getElementById('newsSourceUrl');
+        var weatherInput = document.getElementById('weatherSourceUrl');
+        if (newsInput) newsInput.value = d.fuentes.noticias || '';
+        if (weatherInput) weatherInput.value = d.fuentes.clima || '';
+      }
+      if (d.ollama) aplicarModoOllama(d.ollama);
       estadoActivo = true;
       if (d.fuente) {
         fuenteActual = d.fuente;
@@ -1773,10 +2091,33 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       workspaceContainer.scrollTop = workspaceContainer.scrollHeight;
       send({ a: 'procesos' });
     },
+    fuentesGuardadas: function (resultado) {
+      var estado = document.getElementById('sourcesStatus');
+      if (!estado) return;
+      if (resultado && resultado.ok) {
+        estado.textContent = 'Fuentes guardadas';
+        estado.style.color = 'var(--active-state)';
+      } else {
+        estado.textContent = (resultado && resultado.errores || ['No se pudieron guardar']).join(' · ');
+        estado.style.color = 'var(--danger)';
+      }
+    },
+    ollamaModo: function (resultado) {
+      if (!resultado) return;
+      aplicarModoOllama(resultado.mode);
+      showToast(resultado.mode === 'cloud'
+        ? 'Ollama: modo nube'
+        : 'Ollama: modo local', 'accent');
+    },
     addUser: function (t) { addMsg('user', t); },
     addAssistant: function (t, f) {
       proceso(false);
       addMsg('gemma', t, f);
+      fijarEstadoNucleo('responding', 'Respondiendo');
+      if (jarvisRespondTimer) clearTimeout(jarvisRespondTimer);
+      jarvisRespondTimer = setTimeout(function () {
+        fijarEstadoNucleo(escuchandoActual ? 'listening' : 'idle');
+      }, 2600);
       var b = document.getElementById('routeBadgeText'); if (b) b.textContent = f || 'listo';
     },
     addSeparator: function (t) { addSep(t); },
@@ -1791,7 +2132,12 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     },
     setEngine: function (mode, nivel) {
       var i = motores.findIndex(function (m) { return m.mode === mode; });
-      if (i >= 0) { activeEngineIndex = i; renderCarousel(); }
+      if (i >= 0) {
+        activeEngineIndex = i;
+        var engineSelect = document.getElementById('aiEngineSelect');
+        if (engineSelect) engineSelect.value = mode;
+        renderCarousel();
+      }
       if (nivel) reasoningLevelText.textContent = nivel;
     },
     nivel: function (n) { reasoningLevelText.textContent = n; },
@@ -1812,6 +2158,19 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     },
     setListening: function (on) {
       escuchandoActual = !!on;
+      if (on) {
+        fijarEstadoNucleo('listening', 'Escuchando');
+        iniciarAnalizadorMic();
+      } else {
+        detenerAnalizadorMic();
+        fijarEstadoNucleo('idle', 'Sistema en línea');
+      }
+      var kpiEscucha = document.getElementById('kpiEscucha');
+      if (kpiEscucha) {
+        kpiEscucha.innerHTML = on
+          ? '<span style="color: var(--active-state);" aria-hidden="true">●</span> Escuchando'
+          : '<span style="color: var(--text-muted);" aria-hidden="true">●</span> Mute';
+      }
       document.querySelectorAll('[data-ctl="listen"]').forEach(function (b) { b.classList.toggle('on', !!on); });
       var ll = document.getElementById('listenLabel');
       if (ll) ll.textContent = on ? 'Detener escucha' : 'Micrófono';
@@ -1838,16 +2197,18 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       renderProcesos();
     },
     historial: function (lista) {
-      var b = modal('Historial');
-      b.innerHTML = '<button type="button" id="hNueva" class="ctl-btn on">+ Nueva sesión</button>' +
-        (lista.length ? lista.map(function (s) {
-          return '<button type="button" data-sid="' + esc(s.id) + '" class="w-full text-left px-3 py-2 rounded-xl" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">' +
-            '<span class="block text-[12.5px] font-medium" style="color: var(--text-primary);">' + esc(s.titulo || 'Consulta') + '</span>' +
-            '<span class="block text-[11px] font-mono" style="color: var(--text-muted);">' + esc(s.motor || '') + ' · ' + s.n + ' mensajes</span></button>';
-        }).join('') : '<p class="text-[12.5px]" style="color: var(--text-muted);">Sin sesiones guardadas todavía.</p>');
-      document.getElementById('hNueva').onclick = function () { document.getElementById('gModal').remove(); send({ a: 'nueva' }); };
-      b.querySelectorAll('[data-sid]').forEach(function (el) {
-        el.onclick = function () { document.getElementById('gModal').remove(); send({ a: 'sesion', id: el.dataset.sid }); };
+      var contenedor = document.getElementById('historyList');
+      if (!contenedor) return;
+      contenedor.innerHTML = lista.length ? lista.map(function (s) {
+        return '<button type="button" data-history-session="' + esc(s.id) + '" class="w-full text-left px-4 py-3 rounded-xl" style="background-color: var(--bg-card); border: 1px solid var(--border-hairline);">' +
+          '<span class="block text-[13px] font-medium" style="color: var(--text-primary);">' + esc(s.titulo || 'Consulta') + '</span>' +
+          '<span class="block mt-1 text-[11px] font-mono" style="color: var(--text-muted);">' + esc(s.fecha || '') + ' · ' + esc(s.motor || '') + ' · ' + s.n + ' mensajes</span></button>';
+      }).join('') : '<p class="text-[12.5px] px-2 py-4" style="color: var(--text-muted);">Sin sesiones guardadas.</p>';
+      contenedor.querySelectorAll('[data-history-session]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          send({ a: 'sesion', id: el.dataset.historySession });
+          switchTab('asistente');
+        });
       });
     },
     updateInfo: function (d) {
@@ -1857,7 +2218,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       if (Array.isArray(d.notas)) updState.notas = d.notas;
       installedVersionDisplay.textContent = d.local ? 'v' + String(d.local).replace(/^v/i, '') + ' (Instalada)' : 'Sin dato';
       if (d.local) versionPillText.textContent = 'v' + String(d.local).replace(/^v/i, '');
-      updateHeading.textContent = d.titulo || 'GEMMA OS';
+      updateHeading.textContent = d.titulo || 'AlienBot';
       updateBadgeText.textContent = d.estado || '';
       var remSpan = document.getElementById('remoteVersionDisplay');
       if (remSpan) remSpan.textContent = d.remoto || 'Sin consultar';
@@ -1907,6 +2268,9 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     if (!text && adjCount === 0) return;
     if (isCompact) setCompactMode(false);
     switchTab('asistente');
+    addMsg('user', text);
+    proceso(true, 'AlienBot');
+    fijarEstadoNucleo('processing', 'Procesando');
     commandInput.value = '';
     if (QUICK.indexOf(text) >= 0) send({ a: 'quick', t: text }); else send({ a: 'enviar', t: text });
   };
@@ -1933,7 +2297,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     send({ a: 'compacto', on: !!c });
   };
 
-  reasoningCyclerBtn.addEventListener('click', function () { send({ a: 'razon' }); });
+  if (reasoningCyclerBtn) reasoningCyclerBtn.addEventListener('click', function () { send({ a: 'razon' }); });
   if (micBtn) {
     micBtn.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -1997,14 +2361,8 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
   });
   var elFuenteSel = document.getElementById('fuenteSel');
   if (elFuenteSel) elFuenteSel.addEventListener('change', function (e) { send({ a: 'fuente', v: e.target.value }); });
-  var elBtnHist = document.getElementById('btnHistorial');
-  if (elBtnHist) elBtnHist.addEventListener('click', function () { send({ a: 'historial' }); });
   var elBtnReglas = document.getElementById('btnReglas');
   if (elBtnReglas) elBtnReglas.addEventListener('click', function () { send({ a: 'reglas' }); });
-  var elBtnModelo = document.getElementById('btnModeloAgy');
-  if (elBtnModelo) elBtnModelo.addEventListener('click', function () { send({ a: 'agy_modelos' }); });
-  var elBtnApi = document.getElementById('btnApi');
-  if (elBtnApi) elBtnApi.addEventListener('click', function () { send({ a: 'api' }); });
   var elBtnLimpiar = document.getElementById('btnLimpiar');
   if (elBtnLimpiar) elBtnLimpiar.addEventListener('click', pedirLimpiar);
   var elAttachBtn = document.getElementById('attachBtn');
@@ -2014,17 +2372,6 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
   window.descargarProvidencia = function (rad) { showToast('Descargando providencia…', 'accent'); send({ a: 'providencia', rad: rad }); };
   window.abrirCarpetaProbatoria = function (rad) { send({ a: 'carpeta_probatoria_abrir', rad: rad }); };
 
-  newRadicadoForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var rad = radicadoInput.value.trim(), desp = despachoInput.value.trim();
-    var norm = normalizarRadicado(rad);
-    if (!norm || !desp) return;
-    send({ a: 'registrar', rad: norm, despacho: desp, clase: claseSelect.value, partes: partesInput.value.trim() });
-    newRadicadoForm.reset();
-    validateRadicadoForm();
-    switchTab('procesos');
-    showToast('Expediente registrado en Procesos', 'active');
-  });
   /* ---------- Modal de actualización en un clic ---------- */
   var updHasNew = false;
   var updState = { local: '', remota: '', notas: [] };
@@ -2064,7 +2411,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
   function abrirModalActualizacion(d) {
     var local = String(d.local || updState.local || '').replace(/^v/i, '');
     var remota = String(d.remota || updState.remota || '').replace(/^v/i, '');
-    var notas = Array.isArray(d.notas) && d.notas.length ? d.notas : (updState.notas.length ? updState.notas : ['Mejoras y correcciones de GEMMA OS.']);
+    var notas = Array.isArray(d.notas) && d.notas.length ? d.notas : (updState.notas.length ? updState.notas : ['Mejoras y correcciones de AlienBot.']);
     updState = { local: local, remota: remota, notas: notas };
     updHasNew = true;
 
@@ -2096,7 +2443,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
           '<span class="w-2 h-2 rounded-full" style="background-color: var(--accent);"></span>' +
           '<span class="font-mono text-[11px] font-semibold uppercase tracking-wider" style="color: var(--accent);">Actualización disponible</span>' +
         '</div>' +
-        '<h3 class="text-[15.5px] font-semibold" style="color: var(--text-primary);">Nueva versión de GEMMA OS lista</h3>' +
+        '<h3 class="text-[15.5px] font-semibold" style="color: var(--text-primary);">Nueva versión de AlienBot lista</h3>' +
         '<p class="text-[12px]" style="color: var(--text-secondary);">Se actualizará automáticamente preservando tus datos privados y se reiniciará al terminar.</p>' +
       '</div>' +
       '<div class="grid grid-cols-2 gap-2.5">' +
@@ -2515,17 +2862,6 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       x.onclick = function () { send({ a: 'agy_modelo', id: x.dataset.m }); var o = document.getElementById('gModal'); if (o) o.remove(); };
     });
   };
-  (function () {
-    var existing = document.getElementById('btnModeloAgy');
-    if (existing) return;
-    var ref = document.getElementById('btnApi');
-    if (!ref) return;
-    var nb = document.createElement('button');
-    nb.type = 'button'; nb.id = 'btnModeloAgy'; nb.className = ref.className; nb.textContent = 'Modelo';
-    nb.addEventListener('click', function () { send({ a: 'agy_modelos' }); });
-    ref.parentNode.insertBefore(nb, ref);
-  })();
-
   /* ---------- Vidrio y sonido ---------- */
   var SoundFX = (function () {
     var ctx = null, on = true, vol = 0.55;
@@ -2549,7 +2885,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
       set: function (o, v) { on = o; vol = v; }
     };
   })();
-  var GDEF = { blur: 24, op: 56, glow: 28, vol: 55, snd: true };
+  var GDEF = { blur: 24, op: 56, glow: 28, vol: 55, snd: true, transparent: false, transparency: 50 };
   var G = Object.assign({}, GDEF);
   try {
     var gs = JSON.parse(localStorage.getItem('gemma_vidrio') || '{}');
@@ -2560,7 +2896,18 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     r.setProperty('--g-blur', G.blur + 'px');
     r.setProperty('--g-alpha', G.op + '%');
     r.setProperty('--g-glow', String(G.glow / 100));
-    var m = { sliderBlur: [G.blur, 'valBlur', 'px'], sliderOpacity: [G.op, 'valOpacity', '%'], sliderGlow: [G.glow, 'valGlow', '%'], sliderVol: [G.vol, 'valVol', '%'] };
+    var appWindow = document.getElementById('appWindow');
+    if (appWindow) appWindow.style.backgroundColor = G.transparent
+      ? 'color-mix(in srgb, var(--bg-base) ' + (100 - G.transparency) + '%, transparent)'
+      : 'var(--bg-base)';
+    var amb = document.querySelector('.amb');
+    if (amb) amb.style.opacity = G.transparent ? String((100 - G.transparency) / 100) : '1';
+    var transparentToggle = document.getElementById('toggleTransparency');
+    if (transparentToggle) {
+      transparentToggle.checked = G.transparent;
+      transparentToggle.nextElementSibling;
+    }
+    var m = { sliderBlur: [G.blur, 'valBlur', 'px'], sliderOpacity: [G.op, 'valOpacity', '%'], sliderGlow: [G.glow, 'valGlow', '%'], sliderVol: [G.vol, 'valVol', '%'], sliderTransparency: [G.transparency, 'valTransparency', '%'] };
     Object.keys(m).forEach(function (id) {
       var el = document.getElementById(id), lb = document.getElementById(m[id][1]);
       if (el) el.value = m[id][0];
@@ -2571,14 +2918,120 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     SoundFX.set(G.snd, G.vol / 100);
   }
   function gGuardar() { try { localStorage.setItem('gemma_vidrio', JSON.stringify(G)); } catch (e) {} }
-  [['sliderBlur', 'blur'], ['sliderOpacity', 'op'], ['sliderGlow', 'glow'], ['sliderVol', 'vol']].forEach(function (p) {
+  [['sliderBlur', 'blur'], ['sliderOpacity', 'op'], ['sliderGlow', 'glow'], ['sliderVol', 'vol'], ['sliderTransparency', 'transparency']].forEach(function (p) {
     var sEl = document.getElementById(p[0]);
     if (sEl) sEl.addEventListener('input', function (e) { G[p[1]] = parseInt(e.target.value, 10); gAplicar(); gGuardar(); });
   });
   var sndEl = document.getElementById('sndToggle');
   if (sndEl) sndEl.addEventListener('click', function () { G.snd = !G.snd; gAplicar(); gGuardar(); SoundFX.nav(); });
+  var transparentEl = document.getElementById('toggleTransparency');
+  if (transparentEl) transparentEl.addEventListener('change', function () {
+    G.transparent = transparentEl.checked;
+    gAplicar();
+    gGuardar();
+  });
+  var saveSourcesEl = document.getElementById('saveSourcesBtn');
+  if (saveSourcesEl) saveSourcesEl.addEventListener('click', function () {
+    var noticias = document.getElementById('newsSourceUrl');
+    var clima = document.getElementById('weatherSourceUrl');
+    send({ a: 'fuentes', v: {
+      noticias: noticias ? noticias.value.trim() : '',
+      clima: clima ? clima.value.trim() : ''
+    }});
+  });
+  function aplicarModoOllama(modo) {
+    var switchEl = document.getElementById('ollamaModeSwitch');
+    var thumb = document.getElementById('ollamaSwitchThumb');
+    var track = document.getElementById('ollamaSwitchTrack');
+    var localLabel = document.getElementById('ollamaLocalLabel');
+    var cloudLabel = document.getElementById('ollamaCloudLabel');
+    var help = document.getElementById('ollamaModeHelp');
+    var nube = modo === 'cloud';
+    modoConexionActual = nube ? 'cloud' : 'local';
+    var kpiConexion = document.getElementById('kpiConexion');
+    if (kpiConexion) {
+      kpiConexion.innerHTML = nube
+        ? '<span style="color: var(--accent);" aria-hidden="true">●</span> Conectado a nube'
+        : '<span style="color: var(--active-state);" aria-hidden="true">●</span> Conectado local';
+    }
+    if (switchEl) switchEl.checked = nube;
+    if (thumb) thumb.style.transform = nube ? 'translateX(16px)' : 'translateX(0)';
+    if (thumb) thumb.style.backgroundColor = nube ? 'var(--accent)' : 'var(--text-secondary)';
+    if (track) track.style.borderColor = nube ? 'var(--accent-border)' : 'var(--border-hairline)';
+    if (track) track.style.backgroundColor = nube ? 'var(--accent-soft)' : 'var(--bg-elevated)';
+    if (localLabel) localLabel.style.color = nube ? 'var(--text-muted)' : 'var(--text-primary)';
+    if (cloudLabel) cloudLabel.style.color = nube ? 'var(--text-primary)' : 'var(--text-muted)';
+    if (help) help.textContent = nube
+      ? 'Modelos ejecutados en la nube de Ollama.'
+      : 'Modelos ejecutados en este equipo.';
+  }
+  window.aplicarModoOllama = aplicarModoOllama;
+  var engineSelectEl = document.getElementById('aiEngineSelect');
+  if (engineSelectEl) engineSelectEl.addEventListener('change', function () {
+    var modo = engineSelectEl.value;
+    var indice = motores.findIndex(function (motor) { return motor.mode === modo; });
+    if (indice >= 0) {
+      activeEngineIndex = indice;
+      send({ a: 'motor', mode: modo });
+      showToast('Motor activo: ' + motores[indice].name, 'accent');
+    }
+  });
+  var ollamaSwitchEl = document.getElementById('ollamaModeSwitch');
+  if (ollamaSwitchEl) ollamaSwitchEl.addEventListener('change', function () {
+    var modo = ollamaSwitchEl.checked ? 'cloud' : 'local';
+    aplicarModoOllama(modo);
+    send({ a: 'ollama_modo', mode: modo });
+  });
   var rstEl = document.getElementById('glassReset');
   if (rstEl) rstEl.addEventListener('click', function () { G = Object.assign({}, GDEF); gAplicar(); gGuardar(); showToast('Ajustes restablecidos', 'accent'); });
+  (function () {
+    var defaults = { perfil: 'natural', pitch: 0, rate: 0, volume: 100, voice: 'es-CO-SalomeNeural' };
+    var profiles = {
+      natural: { pitch: 0, rate: 0, volume: 100 },
+      calida: { pitch: -2, rate: -4, volume: 96 },
+      robotica: { pitch: -10, rate: -8, volume: 92 },
+      alien: { pitch: 8, rate: -12, volume: 88 }
+    };
+    var config = Object.assign({}, defaults);
+    try {
+      var stored = JSON.parse(localStorage.getItem('gemma_voz') || '{}');
+      Object.keys(defaults).forEach(function (key) {
+        if (typeof stored[key] === typeof defaults[key]) config[key] = stored[key];
+      });
+    } catch (e) {}
+    var profile = document.getElementById('voiceProfile');
+    var name = document.getElementById('voiceName');
+    var pitch = document.getElementById('sliderVoicePitch');
+    var rate = document.getElementById('sliderVoiceRate');
+    var volume = document.getElementById('sliderVoiceVolume');
+    function apply() {
+      if (profile) profile.value = config.perfil;
+      if (name) name.value = config.voice;
+      if (pitch) { pitch.value = config.pitch; document.getElementById('valVoicePitch').textContent = (config.pitch >= 0 ? '+' : '') + config.pitch + ' Hz'; }
+      if (rate) { rate.value = config.rate; document.getElementById('valVoiceRate').textContent = (config.rate >= 0 ? '+' : '') + config.rate + '%'; }
+      if (volume) { volume.value = config.volume; document.getElementById('valVoiceVolume').textContent = config.volume + '%'; }
+    }
+    function save(sendNow) {
+      config.pitch = parseInt(pitch.value, 10);
+      config.rate = parseInt(rate.value, 10);
+      config.volume = parseInt(volume.value, 10);
+      config.perfil = profile.value;
+      config.voice = name.value;
+      try { localStorage.setItem('gemma_voz', JSON.stringify(config)); } catch (e) {}
+      apply();
+      if (sendNow) send({ a: 'voz_config', v: config });
+    }
+    if (profile) profile.addEventListener('change', function () {
+      config.perfil = profile.value;
+      if (profiles[config.perfil]) Object.assign(config, profiles[config.perfil]);
+      save(true);
+    });
+    if (name) name.addEventListener('change', function () { save(true); });
+    if (pitch) pitch.addEventListener('input', function () { profile.value = 'natural'; save(true); });
+    if (rate) rate.addEventListener('input', function () { profile.value = 'natural'; save(true); });
+    if (volume) volume.addEventListener('input', function () { profile.value = 'natural'; save(true); });
+    apply();
+  })();
   document.querySelectorAll('.tab-btn').forEach(function (b) { b.addEventListener('click', function () { SoundFX.nav(); }); });
   var _cf = document.getElementById('commandForm');
   if (_cf) _cf.addEventListener('submit', function () { SoundFX.send(); });
@@ -2587,6 +3040,68 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
   /* ---------- Tarjetas con datos reales ---------- */
   var kpiR = { c7: null, c14: 0, portal_ok: 0, portal_total: 0, revision: '', motor: {} };
   function kpiSet(id, html) { var e = document.getElementById(id); if (e) e.innerHTML = html; }
+  function actualizarRelojSistema() {
+    var ahora = new Date();
+    kpiSet('kpiHora', ahora.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }));
+    kpiSet('kpiFecha', ahora.toLocaleDateString('es-CO', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }));
+  }
+  actualizarRelojSistema();
+  setInterval(actualizarRelojSistema, 1000);
+  function descripcionClima(codigo) {
+    var grupos = {
+      0: 'Despejado', 1: 'Mayormente despejado', 2: 'Parcialmente nublado', 3: 'Nublado',
+      45: 'Niebla', 48: 'Niebla helada', 51: 'Llovizna ligera', 53: 'Llovizna',
+      55: 'Llovizna intensa', 61: 'Lluvia ligera', 63: 'Lluvia', 65: 'Lluvia intensa',
+      71: 'Nieve ligera', 73: 'Nieve', 75: 'Nieve intensa', 80: 'Chubascos ligeros',
+      81: 'Chubascos', 82: 'Chubascos intensos', 95: 'Tormenta', 96: 'Tormenta con granizo',
+      99: 'Tormenta con granizo fuerte'
+    };
+    return grupos[Number(codigo)] || 'Condición variable';
+  }
+  async function cargarClima(latitud, longitud, lugar) {
+    kpiSet('kpiClimaLugar', esc(lugar || 'Ubicación del equipo'));
+    try {
+      var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(latitud) +
+        '&longitude=' + encodeURIComponent(longitud) +
+        '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto';
+      var respuesta = await fetch(url);
+      if (!respuesta.ok) throw new Error('clima no disponible');
+      var datos = await respuesta.json();
+      var actual = datos.current || {};
+      var temperatura = Number(actual.temperature_2m);
+      var viento = Number(actual.wind_speed_10m);
+      kpiSet('kpiClima', (Number.isFinite(temperatura) ? Math.round(temperatura) + ' °C' : 'Sin dato') +
+        ' · ' + descripcionClima(actual.weather_code));
+      kpiSet('kpiClimaLugar', esc(lugar || 'Ubicación del equipo') +
+        (Number.isFinite(viento) ? ' · viento ' + Math.round(viento) + ' km/h' : ''));
+    } catch (error) {
+      kpiSet('kpiClima', 'No disponible');
+      kpiSet('kpiClimaLugar', 'Sin conexión al servicio climático');
+    }
+  }
+  async function localizarEquipoYClima() {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function (posicion) {
+        cargarClima(posicion.coords.latitude, posicion.coords.longitude, 'Ubicación del equipo');
+      }, async function () {
+        try {
+          var respuesta = await fetch('https://ipapi.co/json/');
+          var datos = await respuesta.json();
+          if (datos.latitude && datos.longitude) {
+            cargarClima(datos.latitude, datos.longitude, datos.city || datos.region || 'Ubicación aproximada');
+            return;
+          }
+        } catch (error) {}
+        kpiSet('kpiClima', 'No disponible');
+        kpiSet('kpiClimaLugar', 'Permite la ubicación del equipo');
+      }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 900000 });
+    } else {
+      kpiSet('kpiClima', 'No disponible');
+      kpiSet('kpiClimaLugar', 'El navegador no permite geolocalización');
+    }
+  }
+  localizarEquipoYClima();
+  setInterval(localizarEquipoYClima, 900000);
   function kpiFecha(s) {
     var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/.exec(s || '');
     if (!m) return 'sin registro';
@@ -2594,45 +3109,10 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
     return (m[1] + '-' + m[2] + '-' + m[3] === iso ? 'hoy' : m[3] + '/' + m[2]) + ' ' + m[4];
   }
   function kpiRender() {
-    var nov = procesos.filter(novedadReciente);
-    kpiSet('kpiProcesos', String(procesos.length));
-    kpiSet('kpiNovedades', nov.length ? nov.length + ' con novedad (24 h)' : 'Sin novedades (24 h)');
-    if (kpiR.c7 !== null) {
-      kpiSet('kpiConsultas', String(kpiR.c7));
-      var dl = 'Sin semana previa para comparar';
-      if (kpiR.c14 > 0) { var pc = Math.round((kpiR.c7 - kpiR.c14) / kpiR.c14 * 100); dl = (pc >= 0 ? '+' : '') + pc + '% vs. semana anterior'; }
-      kpiSet('kpiConsultasDelta', esc(dl));
-    }
-    if (kpiR.portal_total) {
-      kpiSet('kpiPortal', kpiR.portal_ok + ' de ' + kpiR.portal_total);
-      kpiSet('kpiRevision', 'consultados sin error · ' + esc(kpiFecha(kpiR.revision)));
-    } else { kpiSet('kpiPortal', 'Sin datos'); kpiSet('kpiRevision', 'Aún no hay revisiones'); }
-    var m = kpiR.motor || {};
-    kpiSet('kpiMotor', esc(m.nombre || '—'));
-    kpiSet('kpiMotorSub', m.pausa ? '<span style="color: var(--danger);">En pausa · vuelve en ' + esc(m.pausa) + '</span>' :
-      '~' + Number(m.tokens || 0).toLocaleString('es-CO') + ' tokens · ' + (m.peticiones || 0) + ' consultas en la sesión');
-    var box = document.getElementById('actividadBox');
-    if (box) {
-      var alertasR = Array.isArray(kpiR.alertas_terminos) ? kpiR.alertas_terminos : [];
-      var bloqueAlertas = alertasR.length ? (
-        '<p class="text-[11.5px] font-medium" style="color: var(--text-secondary);">Alertas de términos próximos</p>' +
-        alertasR.slice(0, 4).map(function (al) {
-          var radAl = String(al.radicado || '');
-          return '<div data-act="' + esc(radAl) + '" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg cursor-pointer" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">' +
-            '<div class="min-w-0 flex-1"><div class="flex items-center gap-1.5 flex-wrap">' + badgeSemaforo(al.semaforo_detalle || al.semaforo) +
-            '<span class="text-[11.5px] truncate" style="color: var(--text-primary);">' + esc(al.proceso || formatRadicado(radAl)) + '</span></div>' +
-            '<p class="text-[11px] truncate" style="color: var(--text-muted);">' + esc(al.concepto || '') + ' · ' + esc(al.fecha_vencimiento || '') + '</p></div>' +
-            '<button type="button" data-carpeta="' + esc(radAl) + '" class="text-[10.5px] font-medium px-2 py-1 rounded-md shrink-0" style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);">Carpeta</button></div>';
-        }).join('')
-      ) : '';
-      box.innerHTML = bloqueAlertas + '<p class="text-[11.5px] font-medium" style="color: var(--text-secondary);">Actividad reciente</p>' +
-        (nov.length ? nov.slice(0, 4).map(function (p) {
-          return '<div data-act="' + esc(p.radicado) + '" class="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg cursor-pointer" style="background-color: var(--bg-elevated); border: 1px solid var(--border-hairline);">' +
-            '<div class="min-w-0"><p class="text-[12px] truncate" style="color: var(--text-primary);">' + esc(p.partes || formatRadicado(p.radicado)) + '</p>' +
-            '<p class="text-[11px] truncate" style="color: var(--text-muted);">' + esc(p.actuacion || '') + '</p></div>' +
-            '<span class="text-[10.5px] font-mono shrink-0" style="color: var(--active-state);">' + esc(p.fecha || '') + '</span></div>';
-        }).join('') : '<p class="text-[12px]" style="color: var(--text-muted);">Sin novedades en las últimas 24 horas.</p>');
-    }
+    var ramUsada = Number(kpiR.ram_usada_mb || 0);
+    var ramDisponible = Number(kpiR.ram_disponible_mb || 0);
+    kpiSet('kpiRamUsada', ramUsada > 0 ? ramUsada.toLocaleString('es-CO', { maximumFractionDigits: 0 }) + ' MB usada' : 'Calculando…');
+    kpiSet('kpiRamDisponible', ramDisponible > 0 ? ramDisponible.toLocaleString('es-CO', { maximumFractionDigits: 0 }) + ' MB disponible' : 'Disponible no calculada');
   }
   window.gemmaPy.resumen = function (d) { kpiR = d; kpiRender(); };
   window.gemmaPy.vigilanciaAviso = function (d) {
@@ -2648,6 +3128,7 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
   };
   var _pp = window.gemmaPy.procesos;
   window.gemmaPy.procesos = function (l) { _pp(l); kpiRender(); send({ a: 'resumen' }); };
+  setInterval(function () { send({ a: 'resumen' }); }, 3000);
   var _aa = window.gemmaPy.addAssistant, _kt = null;
   window.gemmaPy.addAssistant = function (t, f) { _aa(t, f); clearTimeout(_kt); _kt = setTimeout(function () { send({ a: 'resumen' }); }, 800); };
   var terminosData = { terminos: [], procesos: [] }, termFilter = 'todos', termEstadoNuevo = 'activo';
@@ -2689,15 +3170,18 @@ body { padding: 0 !important; display: block !important; overflow: hidden; }
   document.getElementById('terminosLista').addEventListener('click',function(e){var b=e.target.closest('[data-termid]');if(!b)return;if(b.dataset.terma==='eliminar')send({a:'terminos_eliminar',id:b.dataset.termid});else send({a:'terminos_estado',id:b.dataset.termid,estado:b.dataset.terma});});
   ['terminosFecha','terminosDias'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){var f=document.getElementById('terminosFecha').value,d=document.getElementById('terminosDias').value;if(f&&d)send({a:'terminos_calcular',fecha:f,dias:d});});});
   var sw3 = window.switchTab;
-  window.switchTab = function (n) { sw3(n); if (n === 'asistente') send({ a: 'resumen' }); if (n === 'terminos') send({a:'terminos_listar'}); };
-  var actBox = document.getElementById('actividadBox');
-  if (actBox) actBox.addEventListener('click', function (e) {
-    var cpBtn = e.target.closest('[data-carpeta]'); if (cpBtn) { send({ a: 'carpeta_probatoria_abrir', rad: cpBtn.dataset.carpeta || '' }); return; }
-    var el = e.target.closest('[data-act]'); if (el) window.abrirFicha(el.dataset.act);
+  window.switchTab = function (n) {
+    sw3(n);
+    if (n === 'asistente') send({ a: 'resumen' });
+    if (n === 'historial') send({a:'historial'});
+  };
+  var clearHistoryBtn = document.getElementById('clearHistoryBtn');
+  if (clearHistoryBtn) clearHistoryBtn.addEventListener('click', function () {
+    if (!window.confirm('¿Eliminar permanentemente todas las conversaciones anteriores de AlienBot?')) return;
+    send({ a: 'historial_limpiar' });
   });
   kpiRender();
 
-  send({ a: 'terminos_listar' });
   send({ a: 'listo' });
 })();
 

@@ -11,7 +11,11 @@ import threading
 from datetime import datetime, timedelta
 
 import numpy as np
-from faster_whisper import WhisperModel
+
+try:
+    from faster_whisper import WhisperModel
+except Exception:
+    WhisperModel = None
 
 SAMPLE_RATE = 16000
 CHUNK_SEG = 12
@@ -41,7 +45,59 @@ parar = threading.Event()
 signal.signal(signal.SIGTERM, lambda *a: parar.set())
 signal.signal(signal.SIGINT, lambda *a: parar.set())
 
-modelo = WhisperModel(MODELO, device="cpu", compute_type="int8")
+def _buscar_modelo_vosk():
+    candidatos = [
+        os.environ.get("VOSK_MODEL_DIR"),
+        os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vosk-model-small-es-0.42", "vosk-model-small-es-0.42"),
+        os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "vosk-model-small-es-0.42", "vosk-model-small-es-0.42"),
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "vosk-model-small-es-0.42"),
+    ]
+    for ruta in candidatos:
+        if ruta and os.path.isdir(ruta) and os.path.isfile(os.path.join(ruta, "conf", "model.conf")):
+            return ruta
+    return ""
+
+
+def _crear_modelo_reconocimiento():
+    try:
+        import vosk
+        ruta = _buscar_modelo_vosk()
+        if ruta:
+            vosk.SetLogLevel(-1)
+            recognizer = vosk.KaldiRecognizer(vosk.Model(ruta), SAMPLE_RATE)
+            recognizer.SetWords(True)
+            print(f"[voz] Vosk listo: {ruta}", file=sys.stderr, flush=True)
+            return "vosk", recognizer
+    except Exception as error:
+        print(f"[voz] Vosk no disponible, usaré Whisper: {error}", file=sys.stderr, flush=True)
+    if WhisperModel is not None:
+        return "whisper", WhisperModel(MODELO, device="cpu", compute_type="int8")
+    raise RuntimeError("Instala vosk o faster-whisper para activar el reconocimiento de voz.")
+
+
+tipo_reconocimiento, modelo_reconocimiento = _crear_modelo_reconocimiento()
+
+
+def _transcribir(voces):
+    if tipo_reconocimiento == "vosk":
+        modelo_reconocimiento.AcceptWaveform(voces)
+        resultado = modelo_reconocimiento.Result()
+        try:
+            import json
+            datos = json.loads(resultado)
+            return str(datos.get("text") or "").strip()
+        except Exception:
+            return ""
+    segmentos, _ = modelo_reconocimiento.transcribe(
+        voces,
+        language="es",
+        initial_prompt=PROMPT_CONTEXTO,
+        vad_filter=False,
+        beam_size=5,
+        condition_on_previous_text=False,
+        no_speech_threshold=0.65,
+    )
+    return " ".join(s.text.strip() for s in segmentos).strip()
 
 
 def _limpiar_lock_viejo(max_seg=45):
@@ -188,16 +244,10 @@ def ejecutar_modo_conversar():
                         try:
                             audio = np.frombuffer(bruto, np.int16).astype(np.float32) / 32768.0
                             audio = _normalizar_audio(audio)
-                            segmentos, _ = modelo.transcribe(
-                                audio,
-                                language="es",
-                                initial_prompt=PROMPT_CONTEXTO,
-                                vad_filter=False,
-                                beam_size=5,
-                                condition_on_previous_text=False,
-                                no_speech_threshold=0.65,
-                            )
-                            texto = " ".join(s.text.strip() for s in segmentos).strip()
+                            if tipo_reconocimiento == "vosk":
+                                texto = _transcribir(bruto)
+                            else:
+                                texto = _transcribir(audio)
                             texto = re.sub(r"\s+", " ", texto)
                         except Exception as e:
                             print(f"[conversar] error al transcribir: {e}", file=sys.stderr, flush=True)

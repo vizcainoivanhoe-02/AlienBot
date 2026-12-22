@@ -1,4 +1,6 @@
 import re
+import json
+import os
 
 import adjuntos
 import plataforma
@@ -6,6 +8,82 @@ import plataforma
 # Guarda si el usuario quiere que el asistente SIEMPRE responda en voz alta
 ARCHIVO = plataforma.ruta_estado(".estado_voz")
 _estado = {"on": None}
+CONFIG_ARCHIVO = plataforma.ruta_estado(".voz_config.json")
+PERFILES = {
+    "natural": {"pitch": 0, "rate": 0, "volume": 100},
+    "calida": {"pitch": -2, "rate": -4, "volume": 96},
+    "robotica": {"pitch": -10, "rate": -8, "volume": 92},
+    "alien": {"pitch": 8, "rate": -12, "volume": 88},
+}
+CONFIG_DEFECTO = {
+    "perfil": "natural",
+    "pitch": 0,
+    "rate": 0,
+    "volume": 100,
+    "voice": "es-CO-SalomeNeural",
+}
+
+
+def configuracion():
+    try:
+        with open(CONFIG_ARCHIVO, encoding="utf-8") as f:
+            datos = json.load(f)
+        if not isinstance(datos, dict):
+            datos = {}
+    except Exception:
+        datos = {}
+    config = dict(CONFIG_DEFECTO)
+    config.update(datos)
+    config["pitch"] = max(-20, min(20, int(config.get("pitch", 0))))
+    config["rate"] = max(-30, min(30, int(config.get("rate", 0))))
+    config["volume"] = max(0, min(100, int(config.get("volume", 100))))
+    if config["perfil"] not in PERFILES:
+        config["perfil"] = "natural"
+    if not str(config.get("voice") or "").strip():
+        config["voice"] = CONFIG_DEFECTO["voice"]
+    return config
+
+
+def guardar_configuracion(datos):
+    config = dict(configuracion())
+    if not isinstance(datos, dict):
+        datos = {}
+    for clave in ("perfil", "pitch", "rate", "volume", "voice"):
+        if clave in datos:
+            config[clave] = datos[clave]
+    if config["perfil"] in PERFILES:
+        perfil = PERFILES[config["perfil"]]
+        if datos.get("perfil") and not any(clave in datos for clave in ("pitch", "rate", "volume")):
+            config.update(perfil)
+    config = configuracion_preparada(config)
+    try:
+        temporal = CONFIG_ARCHIVO + ".tmp"
+        with open(temporal, "w", encoding="utf-8") as f:
+            json.dump(config, f, ensure_ascii=False, indent=2)
+        os.replace(temporal, CONFIG_ARCHIVO)
+    except Exception:
+        pass
+    return config
+
+
+def configuracion_preparada(config):
+    prepared = dict(CONFIG_DEFECTO)
+    prepared.update(config)
+    prepared["pitch"] = max(-20, min(20, int(prepared.get("pitch", 0))))
+    prepared["rate"] = max(-30, min(30, int(prepared.get("rate", 0))))
+    prepared["volume"] = max(0, min(100, int(prepared.get("volume", 100))))
+    if prepared["perfil"] not in PERFILES:
+        prepared["perfil"] = "natural"
+    prepared["voice"] = str(prepared.get("voice") or CONFIG_DEFECTO["voice"]).strip()
+    return prepared
+
+
+def argumentos_edge_tts():
+    config = configuracion()
+    rate = "+%d%%" % config["rate"] if config["rate"] >= 0 else "-%d%%" % abs(config["rate"])
+    pitch = "+%dHz" % config["pitch"] if config["pitch"] >= 0 else "-%dHz" % abs(config["pitch"])
+    volume = "+%d%%" % (config["volume"] - 100) if config["volume"] >= 100 else "-%d%%" % (100 - config["volume"])
+    return config, ["--voice", config["voice"], "--rate", rate, "--pitch", pitch, "--volume", volume]
 
 
 def activa():

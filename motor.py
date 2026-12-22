@@ -32,21 +32,22 @@ PAUSA_SEGUNDOS = 3600
 TIEMPO_MAX = 180
 
 # Modos: auto (Codex y opencode de respaldo), motores individuales y Stockfish
-MODOS = ["auto", "codex", "copilot", "antigravity", "opencode", "claude", "themis"]
-MODELO_LLAMA = "llama3.2"
-OLLAMA_API = "http://127.0.0.1:11434/api/chat"
+MODOS = ["auto", "ollama", "codex", "copilot", "antigravity", "opencode", "claude"]
+ARCHIVO_CONFIG_OLLAMA = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".ollama.json")
+MODELO_LLAMA = "gemma4:e2b"
+OLLAMA_API = os.environ.get("OLLAMA_API", "http://127.0.0.1:11434/api/chat")
 MODELO_GEMINI = "google/gemini-4-hydrogen"
 MODELO_DEEPSEEK = "opencode/deepseek-v4.1-flash-free"
-ETIQUETAS = {"auto": "Auto", "codex": "Codex", "copilot": "GitHub Copilot", "antigravity": "Antigravity", "opencode": "opencode", "claude": "Claude", "themis": "Themis"}
+ETIQUETAS = {"auto": "Auto", "ollama": "Ollama", "codex": "Codex", "copilot": "GitHub Copilot", "antigravity": "Antigravity", "opencode": "opencode", "claude": "Claude"}
 NOMBRES = {
-    "auto": "Motor: automático (Codex, con opencode de respaldo).",
+    "auto": "Motor: automático (Codex, con opencode y Ollama de respaldo).",
+    "ollama": "Motor: Ollama local o nube con modelos abiertos.",
     "codex": "Motor preferido: Codex (opencode de respaldo).",
     "copilot": "Motor preferido: GitHub Copilot CLI (Codex y opencode de respaldo).",
     "antigravity": "Motor preferido: Antigravity (Codex y opencode de respaldo; admite skills, herramientas y navegador).",
     "opencode": "Motor preferido: opencode (Codex de respaldo).",
     "claude": "Motor preferido: Claude por API (Codex y opencode de respaldo).",
 }
-NOMBRES["themis"] = "Motor: Themis, derecho colombiano (Codex y opencode de respaldo)."
 
 MARCAS_LIMITE = (
     "usage limit", "rate limit", "quota", "insufficient", "credits",
@@ -70,17 +71,15 @@ INSTRUCCION_FIND_SKILLS = (
 INSTRUCCION_DEBUGGING = (
     "Para errores técnicos del avatar o del código (bugs, pruebas, compilación, integraciones o "
     "comportamientos inesperados), lee ~/.agents/skills/systematic-debugging/SKILL.md y busca la "
-    "causa raíz antes de proponer o aplicar una solución. No la apliques a consultas jurídicas ni "
-    "a la verificación normal de publicaciones de Rama Judicial; sí úsala si se investiga un fallo "
-    "técnico del monitor. No ejecutes el helper find-polluter.sh de esa skill: su auditoría reporta "
+    "causa raíz antes de proponer o aplicar una solución. Úsala para diagnóstico técnico del sistema "
+    "y del equipo. No ejecutes el helper find-polluter.sh de esa skill: su auditoría reporta "
     "riesgo de inyección en TEST_PATTERN y ejecuta pruebas automáticamente; inspecciona y ejecuta "
     "solo pruebas específicas de forma manual.\n\n"
 )
 
 INSTRUCCION_ANTISLOP = (
     "Al crear o modificar una interfaz de usuario (web, aplicación o interfaz visual), lee "
-    "~/.agents/skills/antislop/SKILL.md y aplica sus reglas y modo de uso. No la apliques a "
-    "consultas jurídicas, memoriales, revisión de Rama Judicial ni tareas de código sin interfaz. "
+    "~/.agents/skills/antislop/SKILL.md y aplica sus reglas y modo de uso. "
     "No ejecutes instaladores/actualizadores ni cambies preferencias globales por iniciativa propia.\n\n"
 )
 
@@ -89,8 +88,7 @@ INSTRUCCION_PROJECT_CONTEXT = (
     "~/.agents/skills/project-context/SKILL.md. Comprende primero el propósito, los flujos y las "
     "restricciones a partir del repositorio y la memoria pertinente; resume brevemente el alcance "
     "y pregunta solo lo que realmente impida avanzar. No conviertas tareas claras en entrevistas "
-    "ni bloquees cambios triviales esperando aprobación. No la apliques a consultas jurídicas ni "
-    "a la verificación normal de Rama Judicial.\n\n"
+    "ni bloquees cambios triviales esperando aprobación.\n\n"
 )
 
 INSTRUCCION_SKILLS_PERTINENTES = (
@@ -111,7 +109,17 @@ INSTRUCCION_BROWSER = (
     "navegador conectado o bsk no confirma una acción, dilo sin afirmar que navegaste.\n\n"
 )
 
-INSTRUCCION_SKILLS = INSTRUCCION_FIND_SKILLS + INSTRUCCION_DEBUGGING + INSTRUCCION_ANTISLOP + INSTRUCCION_PROJECT_CONTEXT + INSTRUCCION_SKILLS_PERTINENTES + INSTRUCCION_BROWSER + (
+INSTRUCCION_WINDOWS = (
+    "Para controlar Windows 11 puedes emitir un único bloque opcional "
+    "<gemma_windows_actions> con una lista JSON de acciones permitidas. Acciones válidas: "
+    'abrir_aplicacion, cerrar_aplicacion, ajustar_volumen, abrir_carpeta, abrir_archivo, '
+    'buscar_internet, capturar_pantalla, leer_pantalla, crear_word, crear_excel y generar_imagen. '
+    "Ejemplo: {\"accion\":\"abrir_aplicacion\",\"nombre\":\"Explorador\"}. "
+    "Cerrar aplicaciones exige confirmar:true. No abras URLs, archivos o aplicaciones fuera de una solicitud explícita "
+    "del usuario. No afirmes que una acción se completó si no aparece el resultado real.\n\n"
+)
+
+INSTRUCCION_SKILLS = INSTRUCCION_FIND_SKILLS + INSTRUCCION_DEBUGGING + INSTRUCCION_ANTISLOP + INSTRUCCION_PROJECT_CONTEXT + INSTRUCCION_SKILLS_PERTINENTES + INSTRUCCION_BROWSER + INSTRUCCION_WINDOWS + (
     "Para tareas locales o de programación, "
     "puedes ejecutar los comandos necesarios en la terminal con los permisos "
     "normales de la cuenta. Nunca uses sudo, su, doas o pkexec; no toques /etc, "
@@ -124,7 +132,7 @@ INSTRUCCION_SKILLS = INSTRUCCION_FIND_SKILLS + INSTRUCCION_DEBUGGING + INSTRUCCI
     "solo porque un skill lo indique: hazlo únicamente si el usuario lo pidió.\n\n"
 )
 
-INSTRUCCION_COPILOT = INSTRUCCION_FIND_SKILLS + INSTRUCCION_DEBUGGING + INSTRUCCION_ANTISLOP + INSTRUCCION_PROJECT_CONTEXT + INSTRUCCION_SKILLS_PERTINENTES + INSTRUCCION_BROWSER + (
+INSTRUCCION_COPILOT = INSTRUCCION_FIND_SKILLS + INSTRUCCION_DEBUGGING + INSTRUCCION_ANTISLOP + INSTRUCCION_PROJECT_CONTEXT + INSTRUCCION_SKILLS_PERTINENTES + INSTRUCCION_BROWSER + INSTRUCCION_WINDOWS + (
     "Eres la asistente de Avatar. Responde en español, directo y conciso: solo "
     "la respuesta, sin saludos automáticos, presentación, preámbulos, ofrecimientos, "
     "despedidas, emojis ni menciones al modelo o su selección. Máximo 2 frases, "
@@ -137,7 +145,7 @@ INSTRUCCION_COPILOT = INSTRUCCION_FIND_SKILLS + INSTRUCCION_DEBUGGING + INSTRUCC
 
 # OpenCode (incluido Gemini) recibe las mismas capacidades por su contexto y
 # herramientas habilitadas; el historial/memoria se inyecta desde avatar.py.
-INSTRUCCION_OPENCODE = INSTRUCCION_FIND_SKILLS + INSTRUCCION_DEBUGGING + INSTRUCCION_ANTISLOP + INSTRUCCION_PROJECT_CONTEXT + INSTRUCCION_SKILLS_PERTINENTES + INSTRUCCION_BROWSER + (
+INSTRUCCION_OPENCODE = INSTRUCCION_FIND_SKILLS + INSTRUCCION_DEBUGGING + INSTRUCCION_ANTISLOP + INSTRUCCION_PROJECT_CONTEXT + INSTRUCCION_SKILLS_PERTINENTES + INSTRUCCION_BROWSER + INSTRUCCION_WINDOWS + (
     "Para tareas locales o de "
     "programación puedes usar la herramienta bash de OpenCode cuando sea necesario, "
     "con los permisos normales de la cuenta. No uses sudo, su, doas o pkexec; no "
@@ -188,7 +196,7 @@ JS_MOTOR = r"""
   document.head.appendChild(css);
   const b = document.createElement("button");
   b.id = "motor";
-  b.title = "Cambiar motor: Auto / Debate / Codex / GitHub Copilot / Antigravity / Llama local / opencode / Gemini / DeepSeek / Stockfish (Ctrl+M)";
+  b.title = "Cambiar motor: Auto / Ollama / Debate / Codex / GitHub Copilot / Antigravity / opencode / Gemini / DeepSeek / Stockfish (Ctrl+M)";
   b.textContent = "Auto";
   b.addEventListener("click", function () {
     console.log("__MOTOR__");
@@ -202,6 +210,7 @@ JS_MOTOR = r"""
     "GitHub Copilot": "m-copilot",
     "Antigravity": "m-antigravity",
     "Llama local": "m-llama",
+    "Ollama": "m-llama",
     "opencode": "m-opencode",
     "Stockfish": "m-stockfish",
     "Gemini": "m-gemini",
@@ -302,9 +311,9 @@ _ICONOS_COLOR = {
     "antigravity": "#A855F7",
     "opencode": "#F59E0B",
     "claude": "#D97757",
-    "themis": "#E2C285",
     "gemini": "#38BDF8",
     "deepseek": "#06B6D4",
+    "ollama": "#94A3B8",
     "llama": "#94A3B8",
     "stockfish": "#22C55E",
     "debate": "#EC4899",
@@ -417,8 +426,6 @@ INSTRUCCION_DEBATE_SILOGISTICO = reglas_permanentes.INSTRUCCION_DEBATE_SILOGISTI
 
 def _es_contexto_debate(texto, modo_forzado=None):
     m = modo_forzado if modo_forzado is not None else globals()['modo']()
-    if str(m).lower() == "themis":
-        return False
     if str(m).lower() == "debate":
         return True
     t = texto or ""
@@ -957,11 +964,102 @@ def _run_terminal(command, workdir=None):
         return "No se pudo ejecutar el comando: " + str(e)
 
 
+def modelo_ollama():
+    valor = os.environ.get("OLLAMA_MODEL", "").strip()
+    if valor:
+        return valor
+    try:
+        with open(ARCHIVO_CONFIG_OLLAMA, encoding="utf-8") as archivo:
+            datos = json.load(archivo)
+        modo = str(datos.get("mode", "")).strip().lower()
+        if modo == "cloud":
+            return str(datos.get("model", "gemma4:31b")).strip()
+        if modo == "local":
+            return str(datos.get("model", MODELO_LLAMA)).strip()
+        valor = str(datos.get("model", "")).strip()
+        if valor:
+            return valor
+    except (OSError, ValueError, AttributeError):
+        pass
+    return MODELO_LLAMA
+
+
+def modo_ollama():
+    try:
+        with open(ARCHIVO_CONFIG_OLLAMA, encoding="utf-8") as archivo:
+            datos = json.load(archivo)
+        modo = str(datos.get("mode", "local")).strip().lower()
+        if modo in ("local", "cloud"):
+            return modo
+    except (OSError, ValueError, AttributeError):
+        pass
+    return "local"
+
+
+def establecer_modo_ollama(modo):
+    modo = str(modo or "").strip().lower()
+    if modo not in ("local", "cloud"):
+        raise ValueError("El modo Ollama debe ser local o cloud.")
+    modelo = "gemma4:31b" if modo == "cloud" else MODELO_LLAMA
+    temporal = ARCHIVO_CONFIG_OLLAMA + ".tmp"
+    with open(temporal, "w", encoding="utf-8") as archivo:
+        json.dump({"mode": modo, "model": modelo}, archivo, ensure_ascii=False, indent=2)
+    os.replace(temporal, ARCHIVO_CONFIG_OLLAMA)
+    return {"mode": modo, "model": modelo}
+
+
+def establecer_modelo_ollama(modelo):
+    modelo = str(modelo or "").strip()
+    if not modelo:
+        raise ValueError("El nombre del modelo Ollama no puede estar vacío.")
+    temporal = ARCHIVO_CONFIG_OLLAMA + ".tmp"
+    with open(temporal, "w", encoding="utf-8") as archivo:
+        json.dump({"model": modelo}, archivo, ensure_ascii=False, indent=2)
+    os.replace(temporal, ARCHIVO_CONFIG_OLLAMA)
+    return modelo
+
+
+def listar_modelos_ollama(timeout=5):
+    endpoint = OLLAMA_API
+    if ":11434" not in endpoint:
+        endpoint = "http://127.0.0.1:11434/api/tags"
+    req = urllib.request.Request(endpoint.rsplit("/api/", 1)[0] + "/api/tags")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as respuesta:
+            datos = json.loads(respuesta.read().decode("utf-8"))
+        return [str(item["name"]) for item in datos.get("models", []) if item.get("name")]
+    except Exception:
+        return []
+
+
+def disponibilidad_ollama(timeout=3):
+    endpoint = OLLAMA_API
+    if ":11434" not in endpoint:
+        endpoint = "http://127.0.0.1:11434/api/tags"
+    req = urllib.request.Request(endpoint.rsplit("/api/", 1)[0] + "/api/tags")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout):
+            return True
+    except Exception:
+        return False
+
+
 def _ollama_post(datos, iniciar_si_necesario=True):
     datos = temperatura.aplicar_ollama(datos)
+    endpoint = OLLAMA_API
+    headers = {"Content-Type": "application/json"}
+    modelo = str(datos.get("model", "")).strip()
+    api_key = os.environ.get("OLLAMA_API_KEY", "").strip()
+    if modo_ollama() == "cloud" or endpoint.startswith("https://ollama.com") or ":cloud" in modelo:
+        endpoint = "https://ollama.com/api/chat"
+        if api_key:
+            headers["Authorization"] = "Bearer " + api_key
+        if modelo.endswith(":cloud"):
+            base = modelo[:-6]
+            datos["model"] = base + ":31b"
     req = urllib.request.Request(
-        OLLAMA_API, data=json.dumps(datos).encode("utf-8"),
-        headers={"Content-Type": "application/json"}, method="POST",
+        endpoint, data=json.dumps(datos).encode("utf-8"),
+        headers=headers, method="POST",
     )
     try:
         with urllib.request.urlopen(req, timeout=TIEMPO_MAX) as r:
@@ -991,13 +1089,14 @@ def _ollama_post(datos, iniciar_si_necesario=True):
 
 def _con_ollama(texto, rutas, previo, solo_lectura=False):
     texto = temperatura.con_rigor(texto)
+    modelo_actual = modelo_ollama()
     texto_final, args_f = (
         (texto, []) if solo_lectura else adjuntos.preparar(texto, rutas)
     )
     if args_f:
         texto_final += (
-            "\n\n[Nota: Llama 3.2 en este asistente es un modelo de texto; "
-            "no puede analizar las imágenes ni los PDF escaneados adjuntos.]"
+            f"\n\n[Nota: {modelo_actual} puede tener límites para analizar imágenes "
+            "o PDF escaneados adjuntos.]"
         )
     system = (
         INSTRUCCION_FIND_SKILLS
@@ -1006,7 +1105,9 @@ def _con_ollama(texto, rutas, previo, solo_lectura=False):
         + INSTRUCCION_PROJECT_CONTEXT
         + INSTRUCCION_SKILLS_PERTINENTES
         + INSTRUCCION_BROWSER
-        + "Eres una asistente de escritorio cercana y directa. Responde siempre "
+        + "Eres AlienBot, el asistente personal de escritorio. Tu nombre oficial es AlienBot. "
+        "Si te preguntan cómo te llamas, cuál es tu nombre o quién eres, responde: «Soy AlienBot». "
+        "Responde siempre "
         "en español claro. Sigue la especialidad compartida que se incluye a "
         "continuación. Para programar, usa run_terminal cuando necesites leer, "
         "escribir o ejecutar código; trabaja con permisos normales de la cuenta "
@@ -1024,11 +1125,11 @@ def _con_ollama(texto, rutas, previo, solo_lectura=False):
     respuesta = {}
     for _ in range(6):
         solicitud = {
-            "model": MODELO_LLAMA,
+            "model": modelo_actual,
             "stream": False,
             "messages": mensajes,
         }
-        if not solo_lectura:
+        if not solo_lectura and modo_ollama() == "cloud":
             solicitud["tools"] = OLLAMA_HERRAMIENTAS
         respuesta = _ollama_post(solicitud, iniciar_si_necesario=not solo_lectura)
         mensaje = respuesta.get("message", {})
@@ -1052,7 +1153,7 @@ def _con_ollama(texto, rutas, previo, solo_lectura=False):
             mensajes.append({"role": "tool", "tool_name": nombre, "content": resultado})
     else:
         respuesta = _ollama_post({
-            "model": MODELO_LLAMA, "stream": False, "messages": mensajes,
+            "model": modelo_actual, "stream": False, "messages": mensajes,
         }, iniciar_si_necesario=not solo_lectura)
     contenido = respuesta.get("message", {}).get("content", "")
     if not contenido.strip():
@@ -1326,22 +1427,8 @@ def _con_debate(texto, rutas, previo, solo_lectura=False):
     return _resultado("No se pudo obtener el dictamen final del debate.")
 
 
-INSTRUCCION_CONCILIACION_MOTOR = (
-    "Si la solicitud es de conciliación extrajudicial (solicitud, citación, acta, constancia "
-    "de no acuerdo, de inasistencia o de asunto no conciliable), NO exigir ni consultar "
-    "radicado judicial (ni CUI de 23 dígitos ni Excel de Rama Judicial): la conciliación "
-    "extrajudicial no lleva radicado judicial. Usar número interno CC-USB-... si existe o "
-    "[Consecutivo interno por asignar]. La información nueva del usuario prevalece sobre la "
-    "memoria local: si partes, fechas o hechos no existen en memoria, asumir caso nuevo y "
-    "redactar con los datos dados, sin bloquearse ni cuestionar la fecha/resultado indicado; "
-    "si falta un dato, redactar igual dejando marcador limpio [Dato faltante] y preguntar "
-    "solo ese dato al final en una línea breve.\n"
-)
-
 def ejecutar(texto, rutas=None, previo="", *, modo_forzado=None, solo_lectura=False):
     t = (texto or "").lower()
-    if any(k in t for k in ("conciliacion", "conciliación", "inasistencia", "no acuerdo", "no conciliable", "citacion a audiencia", "citación a audiencia", "acta de conciliacion", "acta de conciliación")):
-        previo = (previo or "") + "\n" + INSTRUCCION_CONCILIACION_MOTOR
     if solo_lectura:
         if not os.path.isfile(RUTA_AGENTE_SOLO_LECTURA):
             return _resultado("El perfil de solo lectura del chat web no está instalado.")
@@ -1351,20 +1438,11 @@ def ejecutar(texto, rutas=None, previo="", *, modo_forzado=None, solo_lectura=Fa
         import audios
         texto, rutas = audios.preparar(texto, rutas)
         extra, fotos = video.preparar(texto)
-    previo = previo + extra + estilo_correo.para(texto)
-    try:
-        import themis
-        previo += themis.contexto(texto, forzar=(modo_forzado or modo()) == "themis")
-    except Exception:
-        pass
+    previo = previo + extra
     rutas_codex = (rutas or []) + fotos
     if modo_forzado is not None and modo_forzado not in MODOS:
         raise ValueError(f"Modo de motor no válido: {modo_forzado}")
     m = modo_forzado or modo()
-    es_themis = (m == "themis")
-    if es_themis:
-        m = "auto"
-
     def _medir(nombre_m, fn):
         try:
             telemetria_motores.marcar_procesando(nombre_m, True)
@@ -1397,9 +1475,10 @@ def ejecutar(texto, rutas=None, previo="", *, modo_forzado=None, solo_lectura=Fa
         print("[avatar] modo solo Stockfish", file=sys.stderr)
         return _medir("Stockfish", lambda: _con_stockfish(texto, previo))
 
-    if m in {"llama", "copilot", "gemini", "deepseek", "opencode", "antigravity", "codex", "claude"}:
+    if m in {"ollama", "llama", "copilot", "gemini", "deepseek", "opencode", "antigravity", "codex", "claude"}:
         ejecutar = {
             "llama": lambda: _medir("Ollama", lambda: _con_ollama(texto, rutas, previo, solo_lectura)),
+            "ollama": lambda: _medir("Ollama", lambda: _con_ollama(texto, rutas, previo, solo_lectura)),
             "copilot": lambda: _medir("GitHub Copilot", lambda: _con_copilot(texto, rutas_codex, previo, solo_lectura)),
             "gemini": lambda: _medir("Gemini", lambda: _con_opencode(texto, rutas, previo, MODELO_GEMINI, solo_lectura)),
             "deepseek": lambda: _medir("DeepSeek", lambda: _con_opencode(texto, rutas, previo, MODELO_DEEPSEEK, solo_lectura)),
@@ -1410,6 +1489,7 @@ def ejecutar(texto, rutas=None, previo="", *, modo_forzado=None, solo_lectura=Fa
         }
         candidatos_por_modo = {
             "llama": [("Llama local", ejecutar["llama"]), ("Codex", ejecutar["codex"]), ("opencode", ejecutar["opencode"])],
+            "ollama": [("Ollama", ejecutar["ollama"]), ("Codex", ejecutar["codex"]), ("opencode", ejecutar["opencode"])],
             "copilot": [("GitHub Copilot", ejecutar["copilot"]), ("Codex", ejecutar["codex"]), ("opencode", ejecutar["opencode"])],
             "gemini": [("Gemini", ejecutar["gemini"]), ("DeepSeek", ejecutar["deepseek"]), ("Codex", ejecutar["codex"])],
             "deepseek": [("DeepSeek", ejecutar["deepseek"]), ("Codex", ejecutar["codex"]), ("opencode", ejecutar["opencode"])],
@@ -1419,7 +1499,7 @@ def ejecutar(texto, rutas=None, previo="", *, modo_forzado=None, solo_lectura=Fa
             "claude": [("Claude", ejecutar["claude"]), ("Codex", ejecutar["codex"]), ("opencode", ejecutar["opencode"])],
         }
         nombres_modo = {
-            "llama": "Llama local", "copilot": "GitHub Copilot", "gemini": "Gemini",
+            "llama": "Llama local", "ollama": "Ollama", "copilot": "GitHub Copilot", "gemini": "Gemini",
             "deepseek": "DeepSeek", "opencode": "opencode", "antigravity": "Antigravity", "codex": "Codex", "claude": "Claude",
         }
         _r = _ejecutar_cascada(candidatos_por_modo[m], nombres_modo[m])
@@ -1435,7 +1515,7 @@ def ejecutar(texto, rutas=None, previo="", *, modo_forzado=None, solo_lectura=Fa
             r = _medir("Codex", lambda: _con_codex(texto, rutas_codex, previo, solo_lectura))
             if r.returncode == 0 and (r.stdout or "").strip():
                 print("[avatar] respondio Codex", file=sys.stderr)
-                try: telemetria_motores.registrar_consumo("Themis" if es_themis else "Auto", texto, r.stdout or "")
+                try: telemetria_motores.registrar_consumo("Auto", texto, r.stdout or "")
                 except Exception: pass
                 return r
             error = ((r.stderr or "") + (r.stdout or "")).lower()
@@ -1463,7 +1543,7 @@ def ejecutar(texto, rutas=None, previo="", *, modo_forzado=None, solo_lectura=Fa
         return _resultado("Los motores automáticos no pudieron generar una respuesta. Inténtalo de nuevo en un momento.")
     try:
         _persistir_debate(texto, "opencode", getattr(r, "stdout", "") or "")
-        telemetria_motores.registrar_consumo("Themis" if es_themis else "Auto", texto, r.stdout or "")
+        telemetria_motores.registrar_consumo("Auto", texto, r.stdout or "")
     except Exception:
         pass
     if aviso and (r.stdout or "").strip():

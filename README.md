@@ -1,6 +1,14 @@
-# GEMMA OS
+# AlienBot
 
-Asistente de escritorio para abogados (Colombia). Gestión de casos: radicados, términos, agenda, tareas y archivos por caso.
+## Inicio principal
+
+Desde la carpeta del proyecto, ejecuta:
+
+```powershell
+python main.py
+```
+
+Asistente de escritorio local general con conversación, voz, visión, control de aplicaciones y múltiples motores de inteligencia artificial.
 
 ## Instalación (un comando)
 
@@ -36,9 +44,9 @@ Notas:
 - Si falta Node.js 22+, Codex y Copilot se omiten y el instalador indica dónde conseguirlo (https://nodejs.org).
 - El PATH se completa una sola vez en `~/.profile`, `~/.zshrc` o `~/.bashrc` (si existen) y en fish si está instalado. En Windows se refresca para la sesión del instalador.
 
-## Gestión de casos
+## Funciones disponibles
 
-- **Ficha** por proceso (resumen, archivos, tareas, agenda) y pestaña **Agenda** con eventos, términos y tareas; exporta `.ics`.
-- Chat: «agenda audiencia el 15 de enero a las 9 en el caso de Ana Milena» o «tarea: presentar memorial, caso Rita Petrona, viernes».
-- Datos en `~/Documentos/Asistente/` (cambiable con la variable `GEMMA_CASOS_DIR`). Nunca se versionan.
-- Selector **Modelo** de Antigravity: lista obtenida de `agy models`, con lista fija de respaldo.
+- Conversación general y asistencia técnica.
+- Escucha y síntesis de voz.
+- Adjuntos, visión de pantalla y control básico de Windows.
+- Selección entre varios motores de IA y modelos locales o remotos.

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AienBot - Vista previa</title>
+  <link rel="stylesheet" href="assets/web/fonts.css" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #080d18;
+      --panel: rgba(17, 25, 39, 0.92);
+      --panel-2: rgba(13, 20, 34, 0.90);
+      --line: #26344a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --green: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: Inter, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.09), transparent 22rem),
+        radial-gradient(circle at 12% 82%, rgba(52, 211, 153, 0.055), transparent 24rem),
+        var(--canvas);
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .window {
+      width: calc(100vw - 28px);
+      height: calc(100vh - 28px);
+      margin: 14px;
+      display: grid;
+      grid-template-rows: 68px 44px minmax(0, 1fr) 72px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.46);
+    }
+    .header {
+      display: grid;
+      grid-template-columns: 230px minmax(420px, 1fr) 250px;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(13, 20, 34, 0.82);
+    }
+    .brand, .presence, .tabs, .header-actions { display: flex; align-items: center; }
+    .brand { gap: 9px; min-width: 0; }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #080d18;
+    }
+    .brand-mark img { width: 46px; height: 46px; object-fit: cover; object-position: center 22%; }
+    .brand-name { font-size: 15px; font-weight: 750; }
+    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 10.5px; }
+    .tabs {
+      justify-self: center;
+      max-width: 100%;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(22, 32, 51, 0.78);
+      overflow-x: auto;
+    }
+    .tab {
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+    .tab.active {
+      color: var(--text);
+      border-color: var(--line);
+      background: var(--panel);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+    }
+    .header-actions { justify-self: end; gap: 8px; }
+    .presence {
+      height: 42px;
+      gap: 7px;
+      padding: 4px 9px 4px 4px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel-2);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .presence img {
+      width: 32px;
+      height: 32px;
+      object-fit: cover;
+      object-position: center 22%;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 8px;
+    }
+    .compact {
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--muted);
+      background: var(--panel-2);
+    }
+    .toolrail {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(13, 20, 34, 0.72);
+    }
+    .tool {
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: var(--panel-2);
+      font-size: 11.5px;
+    }
+    .workspace {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      background: rgba(8, 13, 24, 0.62);
+    }
+    .sidebar {
+      padding: 14px;
+      border-right: 1px solid var(--line);
+      background: rgba(13, 20, 34, 0.44);
+    }
+    .side-title {
+      margin-bottom: 9px;
+      color: var(--muted);
+      font: 600 9.5px "JetBrains Mono", monospace;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    .mode-card {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-2);
+    }
+    .mode-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mode-name { font-size: 12px; font-weight: 700; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(52, 211, 153, 0.48); }
+    .switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 10.5px;
+    }
+    .switch-track {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #1b2638;
+    }
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: 180ms ease;
+    }
+    .switch.on .switch-track { border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
+    .switch.on .switch-thumb { transform: translateX(18px); background: var(--cyan); }
+    .chat-area {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      padding: 18px 20px 12px;
+    }
+    .chat {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .welcome-title { font-size: 22px; font-weight: 750; letter-spacing: -0.03em; }
+    .welcome-sub { color: var(--muted); font-size: 12px; }
+    .suggestions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: min(720px, 92%);
+      margin-top: 14px;
+    }
+    .suggestion {
+      min-height: 64px;
+      padding: 10px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--muted);
+      background: var(--panel-2);
+      font-size: 11.5px;
+    }
+    .suggestion:hover { color: var(--text); border-color: rgba(56, 189, 248, 0.38); }
+    .messages { width: min(760px, 100%); align-self: stretch; display: none; flex-direction: column; gap: 10px; }
+    .chat.has-message { justify-content: flex-start; }
+    .chat.has-message .welcome-title, .chat.has-message .welcome-sub, .chat.has-message .suggestions { display: none; }
+    .chat.has-message .messages { display: flex; }
+    .message {
+      max-width: 82%;
+      align-self: flex-start;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel-2);
+      color: #cbd5e1;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .message.user { align-self: flex-end; color: var(--text); background: #192438; }
+    .composer {
+      width: min(760px, 100%);
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 7px 8px 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(22, 32, 51, 0.88);
+    }
+    .prompt {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      background: transparent;
+      font-size: 13px;
+    }
+    .prompt::placeholder { color: #64748b; }
+    .icon-button {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      color: var(--muted);
+      background: transparent;
+    }
+    .icon-button:hover { color: var(--text); border-color: var(--line); }
+    .send {
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--cyan);
+      border-radius: 9px;
+      color: #06101d;
+      background: var(--cyan);
+      font-size: 11.5px;
+      font-weight: 750;
+    }
+    @media (max-width: 980px) {
+      .header { grid-template-columns: 190px minmax(320px, 1fr) 180px; }
+      .workspace { grid-template-columns: 170px minmax(0, 1fr); }
+      .compact { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="window">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark"><img src="assets/aienbot.png" alt="AienBot" /></div>
+        <div>
+          <div class="brand-name">AienBot</div>
+          <div class="brand-sub">Asistente local · escritorio</div>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Navegación principal">
+        <button class="tab active" data-tab="Asistente">Asistente</button>
+        <button class="tab" data-tab="Procesos">Procesos</button>
+        <button class="tab" data-tab="Nuevo">Nuevo Radicado</button>
+        <button class="tab" data-tab="Términos">Términos</button>
+        <button class="tab" data-tab="Agenda">Agenda</button>
+        <button class="tab" data-tab="Ajustes">Ajustes</button>
+      </nav>
+      <div class="header-actions">
+        <div class="presence"><img src="assets/aienbot.png" alt="" />AienBot</div>
+        <button class="compact" type="button">Compacto</button>
+      </div>
+    </header>
+
+    <div class="toolrail">
+      <button class="tool" type="button">Historial</button>
+      <button class="tool" type="button">Modelo</button>
+      <button class="tool" type="button">API Keys</button>
+      <button class="tool" type="button">Limpiar</button>
+    </div>
+
+    <section class="workspace">
+      <aside class="sidebar">
+        <div class="side-title">IA de Ollama</div>
+        <div class="mode-card">
+          <div class="mode-row">
+            <span class="mode-name">Ollama</span>
+            <span class="status-dot" title="Disponible"></span>
+          </div>
+          <div class="switch" id="modeSwitch">
+            <span>Local</span>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>Nube</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="chat-area">
+        <div class="chat" id="chat">
+          <div class="welcome-title">¿Qué necesitas hoy?</div>
+          <div class="welcome-sub">Trabaja con tus procesos, documentos o aplicaciones.</div>
+          <div class="suggestions">
+            <button class="suggestion" type="button" data-prompt="Revisa los procesos con novedades">Revisa procesos con novedades</button>
+            <button class="suggestion" type="button" data-prompt="Consulta el estado del clima">Consulta el clima actual</button>
+            <button class="suggestion" type="button" data-prompt="Abre el Explorador de archivos">Abre el Explorador</button>
+          </div>
+          <div class="messages" id="messages"></div>
+        </div>
+        <form class="composer" id="composer">
+          <button class="icon-button" type="button" title="Adjuntar">＋</button>
+          <input class="prompt" id="prompt" autocomplete="off" placeholder="Escribe una consulta o una orden..." />
+          <button class="icon-button" type="button" title="Micrófono" id="microphone">◉</button>
+          <button class="send" type="submit">Enviar</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab");
+    tabs.forEach(tab => tab.addEventListener("click", () => {
+      tabs.forEach(item => item.classList.remove("active"));
+      tab.classList.add("active");
+    }));
+
+    const modeSwitch = document.getElementById("modeSwitch");
+    modeSwitch.addEventListener("click", () => modeSwitch.classList.toggle("on"));
+
+    const microphone = document.getElementById("microphone");
+    microphone.addEventListener("click", () => {
+      microphone.style.color = microphone.style.color ? "" : "#34d399";
+    });
+
+    const chat = document.getElementById("chat");
+    const messages = document.getElementById("messages");
+    const prompt = document.getElementById("prompt");
+    const composer = document.getElementById("composer");
+    const suggestions = document.querySelectorAll(".suggestion");
+
+    function sendMessage(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      chat.classList.add("has-message");
+      const user = document.createElement("div");
+      user.className = "message user";
+      user.textContent = clean;
+      messages.appendChild(user);
+      prompt.value = "";
+      setTimeout(() => {
+        const reply = document.createElement("div");
+        reply.className = "message";
+        reply.textContent = "Vista previa: esta acción está lista para conectar con AienBot.";
+        messages.appendChild(reply);
+      }, 300);
+    }
+
+    suggestions.forEach(button => button.addEventListener("click", () => sendMessage(button.dataset.prompt)));
+    composer.addEventListener("submit", event => {
+      event.preventDefault();
+      sendMessage(prompt.value);
+    });
+  </script>
+</body>
+</html>

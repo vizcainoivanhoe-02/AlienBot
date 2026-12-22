@@ -11,7 +11,7 @@ import re
 import sys
 from datetime import date, datetime
 
-from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QTimer, QUrl, Signal
+from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineSettings
 from PySide6.QtWebEngineWidgets import QWebEngineView
@@ -268,6 +268,28 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
     _estado_enviado = None
     _motor_enviado = None
 
+    def mousePressEvent(self, event):
+        if getattr(self, "_modo_compacto", False) and event.button() == Qt.MouseButton.LeftButton:
+            self._drag_offset = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if getattr(self, "_modo_compacto", False) and getattr(self, "_drag_offset", None) is not None:
+            if event.buttons() & Qt.MouseButton.LeftButton:
+                self.move(event.globalPosition().toPoint() - self._drag_offset)
+                event.accept()
+                return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if getattr(self, "_modo_compacto", False):
+            self._drag_offset = None
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._cola_js = []
@@ -278,17 +300,6 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
         except Exception as error:  # se queda la ventana clásica
             self._web_ok = False
             print("[ui_html] no pude montar la interfaz HTML:", error, flush=True)
-        try:
-            from ui_correo import GestorCorreo
-            self._gestor_correo = GestorCorreo(self)
-        except Exception as error:
-            print("[ui_html] correo asistido no disponible:", error, flush=True)
-        # Vigilancia de Rama Judicial: primera revisión a los 2 min, luego cada 15 min
-        try:
-            if not hasattr(self, "_vig_timer"):
-                self._iniciar_vigilancia()
-        except Exception as error:
-            print("[ui_html] vigilancia no iniciada:", error, flush=True)
 
     # ------------------------------------------------------------------ montaje
     def _montar_web(self):
@@ -471,6 +482,8 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
             return ""
 
     def _enviar_init(self):
+        import fuentes_informacion
+        import motor
         motores = []
         for modo, etiqueta in self.engines:
             _color, desc = info_motor_editorial(etiqueta)
@@ -491,6 +504,8 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
             "version": self._version_local() or "1.1.2",
             "fuente": self.system_mode.currentData(),
             "mensajes": self._mensajes_js(),
+            "fuentes": fuentes_informacion.cargar(),
+            "ollama": motor.modo_ollama(),
         })
         for nombre, boton in (("voice", self.voice_button), ("companion", self.companion_button)):
             self._js_estado("setControl", nombre, boton.isChecked())
@@ -518,7 +533,11 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
     def _al_evento_js(self, d):
         accion = d.get("a")
         try:
-            if accion == "listo":
+            if accion == "fuentes":
+                import fuentes_informacion
+                resultado = fuentes_informacion.guardar(d.get("v"))
+                self._js("fuentesGuardadas", resultado)
+            elif accion == "listo":
                 self._web_listo = True
                 self._estado_enviado = {}
                 self._enviar_init()
@@ -534,6 +553,10 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
                 indice = self.engine.findData(d.get("mode"))
                 if indice >= 0:
                     self.engine.setCurrentIndex(indice)
+            elif accion == "ollama_modo":
+                import motor
+                resultado = motor.establecer_modo_ollama(str(d.get("mode", "local")))
+                self._js("ollamaModo", resultado)
             elif accion == "razon":
                 self._ciclar_razonamiento()
             elif accion == "ctl":
@@ -542,6 +565,8 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
                 indice = self.system_mode.findData(d.get("v"))
                 if indice >= 0 and indice != self.system_mode.currentIndex():
                     self.system_mode.setCurrentIndex(indice)
+            elif accion == "voz_config":
+                self._call("voice_config", d.get("v"))
             elif accion == "historial":
                 sesiones = self.history.listar_sesiones(100)
                 self._js("historial", [
@@ -549,6 +574,7 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
                         "id": str(s.get("id", "")),
                         "titulo": str(s.get("titulo", "Consulta")),
                         "motor": str(s.get("motor", "")),
+                        "fecha": str(s.get("fecha", "")),
                         "n": len(s.get("mensajes", [])),
                     }
                     for s in sesiones
@@ -558,6 +584,12 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
                 self._js("restore", self._mensajes_js())
             elif accion == "nueva":
                 self._new_session()
+            elif accion == "historial_limpiar":
+                eliminadas = self.history.eliminar_todo()
+                self._clear_chat()
+                self._js("clear")
+                self._js("historial", [])
+                self._js("toast", "Historial eliminado: %d conversación(es)" % eliminadas, "accent")
             elif accion == "limpiar":
                 self._clear_chat()
             elif accion == "reglas":
@@ -577,72 +609,6 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
                 modo = str(d.get("modo", ""))
                 if modo in MODOS_BASE:
                     self.temas.set_modo(modo)
-            elif accion == "procesos":
-                self._js("procesos", self._lista_procesos())
-            elif accion == "terminos_listar":
-                self._listar_terminos_ui()
-            elif accion == "terminos_analizar":
-                rutas, _ = QFileDialog.getOpenFileNames(self, "Analizar documento del juzgado", "", "Documentos (*.pdf *.docx *.txt)")
-                if rutas:
-                    import auditor_memorial
-                    import terminos_rama
-                    ruta = rutas[0]
-                    archivo = os.path.basename(ruta)
-                    try:
-                        texto = auditor_memorial._leer_documento(ruta)
-                    except Exception as error:
-                        self._js("terminosAnalisis", {
-                            "ok": False,
-                            "archivo": archivo,
-                            "texto": "",
-                            "concepto": "",
-                            "fecha_notificacion": "",
-                            "dias_habiles": None,
-                            "radicado": "",
-                            "vencimiento": "",
-                            "dias_restantes": None,
-                            "confianza": "baja",
-                            "aviso": f"No pude leer '{archivo}' ({type(error).__name__}).",
-                        })
-                    else:
-                        self._js("terminosAnalisis", terminos_rama.analizar_documento_juzgado(
-                            texto, archivo=archivo
-                        ))
-            elif accion == "terminos_calcular":
-                import terminos_rama
-                _, vencimiento = terminos_rama.calcular_vencimiento(str(d.get("fecha", "")), int(d.get("dias", 0)))
-                restantes = terminos_rama.dias_habiles_restantes(vencimiento)
-                self._js("terminosVencimiento", vencimiento, restantes)
-            elif accion == "terminos_crear":
-                import terminos_rama
-                creado = terminos_rama.registrar_termino(
-                    str(d.get("proceso", "")), str(d.get("radicado", "")),
-                    str(d.get("despacho", "")), str(d.get("fecha_notificacion", "")),
-                    int(d.get("dias_habiles", 0)), str(d.get("concepto", "")),
-                )
-                if d.get("estado") == "subsanado":
-                    terminos_rama.cambiar_estado_termino(creado["id"], "subsanado")
-                self._listar_terminos_ui()
-                self._js("toast", "Término guardado", "accent")
-            elif accion == "terminos_estado":
-                import terminos_rama
-                terminos_rama.cambiar_estado_termino(d.get("id"), d.get("estado"))
-                self._listar_terminos_ui()
-                self._cargar_novedades()
-            elif accion == "terminos_eliminar":
-                import terminos_rama
-                terminos_rama.eliminar_termino(d.get("id"))
-                self._listar_terminos_ui()
-            elif accion == "formato":
-                self._guardar_formatos({str(d.get("r", "")): d.get("f", "auto")})
-            elif accion == "revisar_formatos":
-                self._revisar_formatos(d.get("m") or {})
-            elif accion == "eliminar":
-                self._eliminar_proceso(str(d.get("rad", "")))
-            elif accion == "providencia":
-                self._descargar_providencia(str(d.get("rad", "")))
-            elif accion == "registrar":
-                self._registrar(d)
             elif accion == "resumen":
                 self._resumen()
             elif accion == "compacto":
@@ -655,11 +621,6 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
                 if motor.guardar_modelo_agy(mid):
                     nombre = dict(motor.modelos_agy_cache() or motor.MODELOS_AGY_RESPALDO).get(mid, "por defecto")
                     self._js("toast", "Antigravity usará: " + nombre, "accent")
-            elif accion in ("caso_get", "caso_set", "tarea_add", "tarea_toggle", "tarea_del",
-                            "evento_add", "evento_del", "archivo_abrir", "archivo_clasificar",
-                            "carpeta_abrir", "carpeta_probatoria_abrir", "agenda_get", "ics_exportar", "termino_del", "archivo_eliminar",
-                            "archivo_mover", "caso_activo", "importar_carpeta"):
-                self._caso_accion(accion, d)
             elif accion == "update_info":
                 self._info_actualizacion()
             elif accion == "update_check":
@@ -685,11 +646,9 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
             indice = self.system_mode.findData(modo_req)
             if indice >= 0 and indice != self.system_mode.currentIndex():
                 self.system_mode.setCurrentIndex(indice)
-            if not self.mic_button.isChecked():
-                self._call("listen", modo_req)
+            self._call("listen", modo_req)
         elif nombre == "listen_stop":
-            if self.mic_button.isChecked():
-                self._call("listen", self.system_mode.currentData())
+            self._call("listen", self.system_mode.currentData())
         elif nombre == "paste":
             self._call("paste")
             self._push_adjuntos()
@@ -698,13 +657,28 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
 
     def _aplicar_modo_compacto(self, activo):
         if activo:
-            self._geom_expandida = (self.width(), self.height())
-            self.setMinimumSize(520, 138)
-            self.resize(max(620, self.width()), 144)
+            self._geom_expandida = (self.width(), self.height(), self.x(), self.y())
+            self._modo_compacto = True
+            self.setMinimumSize(520, 420)
+            self.setMaximumSize(760, 520)
+            self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+            self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+            self.setWindowOpacity(0.15)
+            self.resize(max(620, min(self.width(), 760)), 420)
+            self.show()
         else:
+            self._modo_compacto = False
+            self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
+            self.setWindowOpacity(1.0)
+            self.setWindowFlags(Qt.WindowType.Window)
+            self.setMaximumSize(16777215, 16777215)
             self.setMinimumSize(560, 640)
-            ancho, alto = getattr(self, "_geom_expandida", (720, 860))
+            geom = getattr(self, "_geom_expandida", (720, 860, None, None))
+            ancho, alto = geom[0], geom[1]
             self.resize(max(560, ancho), max(640, alto))
+            if geom[2] is not None and geom[3] is not None:
+                self.move(geom[2], geom[3])
+            self.show()
 
     def _ciclar_razonamiento(self):
         modo = self.current_engine_mode()
@@ -1262,6 +1236,7 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
         out = {
             "portal_ok": 0, "portal_total": 0, "revision": "", "c7": 0, "c14": 0,
             "motor": {}, "semaforo_terminos": {}, "alertas_terminos": [],
+            "ram_usada_mb": 0, "ram_disponible_mb": 0,
         }
         try:
             import casos as _c_res
@@ -1338,6 +1313,32 @@ class HtmlAvatarWindow(EditorialAvatarWindow):
             }
         except Exception:
             out["motor"] = {"nombre": self._label_by_mode.get(self._engine_current_mode, ""), "tokens": 0, "peticiones": 0, "pausa": ""}
+        try:
+            import psutil
+            proceso = psutil.Process(os.getpid())
+            out["ram_usada_mb"] = round(proceso.memory_info().rss / (1024 * 1024), 1)
+            out["ram_disponible_mb"] = round(psutil.virtual_memory().available / (1024 * 1024), 1)
+        except Exception:
+            try:
+                import ctypes
+                class _Memoria(ctypes.Structure):
+                    _fields_ = [
+                        ("Length", ctypes.c_ulong),
+                        ("MemoryLoad", ctypes.c_ulong),
+                        ("TotalPhys", ctypes.c_ulonglong),
+                        ("AvailPhys", ctypes.c_ulonglong),
+                        ("TotalPageFile", ctypes.c_ulonglong),
+                        ("AvailPageFile", ctypes.c_ulonglong),
+                        ("TotalVirtual", ctypes.c_ulonglong),
+                        ("AvailVirtual", ctypes.c_ulonglong),
+                        ("AvailExtendedVirtual", ctypes.c_ulonglong),
+                    ]
+                memoria = _Memoria()
+                memoria.Length = ctypes.sizeof(memoria)
+                if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(memoria)):
+                    out["ram_disponible_mb"] = round(memoria.AvailPhys / (1024 * 1024), 1)
+            except Exception:
+                pass
         self._js("resumen", out)
 
     def _info_actualizacion(self):
